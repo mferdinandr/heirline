@@ -137,7 +137,7 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return page("index.html");
       if (req.method === "GET" && url.pathname === "/heir") return page("heir.html");
       if (req.method === "GET" && url.pathname === "/notary") return page("notary.html");
-      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
+      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js" || url.pathname === "/passkey.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
       if (req.headers["x-heirline-token"] !== token) return send(403, { error: "missing or wrong token" });
 
       if (req.method === "GET" && url.pathname === "/api/status") {

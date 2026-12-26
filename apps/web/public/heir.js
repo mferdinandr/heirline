@@ -135,3 +135,5 @@ $("setheir-btn").onclick = () => job("/api/heir/set-heir", { shard: $("use-shard
 refresh().catch((e) => ($("labels").textContent = `cannot reach the local program: ${e.message}`));
 setInterval(() => refresh().catch(() => {}), 2000);
 setInterval(render, 1000);
+
+window.heirlinePasskey?.mount({ role: "heir", token, getPassphrase: () => $("pass").value, onUnlocked: async () => { $("unlock-msg").textContent = "Unlocked."; await refresh(); } });

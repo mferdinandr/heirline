@@ -149,3 +149,5 @@ $("backup-btn").onclick = async () => {
 
 refresh().catch((e) => ($("labels").textContent = `cannot reach the local program: ${e.message}`));
 setInterval(() => refresh().catch(() => {}), 5000);
+
+window.heirlinePasskey?.mount({ role: "owner", token, getPassphrase: () => $("pass").value, onUnlocked: async () => { $("unlock-msg").textContent = "Unlocked."; await refresh(); } });

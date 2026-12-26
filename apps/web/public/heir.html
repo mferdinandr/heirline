@@ -38,6 +38,13 @@
   <label>Passphrase (8+ characters) <input id="pass" type="password" autocomplete="off"></label>
   <button id="unlock-btn">Unlock</button>
   <span id="unlock-msg"></span>
+  <div id="passkey" hidden>
+    <p><strong>Passkey unlock (experimental).</strong> Optional shortcut for this browser only. Your passphrase and 24 words stay the way to recover.</p>
+    <button id="passkey-enable-btn">Enable passkey</button>
+    <button id="passkey-unlock-btn" hidden>Unlock with passkey</button>
+    <button id="passkey-disable-btn" hidden>Remove passkey</button>
+    <span id="passkey-msg"></span>
+  </div>
 </section>
 
 <section id="accept" hidden>
@@ -82,6 +89,7 @@
   <pre id="use-out"></pre>
 </section>
 
+<script src="/passkey.js"></script>
 <script type="module" src="/heir.js"></script>
 </body>
 </html>

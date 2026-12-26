@@ -33,3 +33,11 @@ Status (honest):
 - Verified in tests with the MOCK backend and three fake feeds (MOCK-A/B/C). Not a live oracle.
 - `src/oracle.ts` has a SEP-40 reader (`Sep40Feed`), but it is **belum selesai**: not wired into real mode and not checked against a live oracle contract. Without feeds the report says "no price source configured" and shows no value.
 - Opening an encrypted package from the notary page is **belum selesai**; only the plain plan view is supported.
+
+## Passkey unlock (experimental)
+
+Optional shortcut on the owner and heir pages, shown only when the browser reports the WebAuthn PRF extension. It wraps the passphrase (AES-GCM, key from the passkey's PRF secret) and keeps only the wrapped copy in this browser's `localStorage`.
+It never touches key derivation or the key file, so the passphrase and the 24 recovery words work exactly as before, and "Remove passkey" returns to passphrase only.
+- Open the page as `http://localhost:<port>` (a passkey cannot be tied to `127.0.0.1`; on an IP address the option is hidden).
+- Tested: Chromium with a Playwright virtual authenticator (CTAP2, PRF on). **Not tested on real hardware keys or phones** (belum selesai); treat as experimental.
+- The wrapped passphrase is not checked against the key file when you enable it: type the right passphrase first.
