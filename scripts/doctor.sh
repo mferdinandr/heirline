@@ -23,7 +23,7 @@ else echo "FAIL node: found '$node_v', expected >= $NODE_MIN" >&2; bad=1; fi
 wasm_v="${DOCTOR_FAKE_WASM:-$(rustup target list --installed 2>/dev/null | grep -qx "$WASM_TARGET" && echo "$WASM_TARGET" || echo missing)}"
 report wasm-target "$wasm_v" "$WASM_TARGET"
 # soroban-sdk and JS SDK must be exact pins wherever declared.
-if grep -rhE '^soroban-sdk *=' --include=Cargo.toml . 2>/dev/null | grep -v "=$SOROBAN_SDK_VERSION" | grep -q .; then
+if grep -rhE '^soroban-sdk *=' --include=Cargo.toml . 2>/dev/null | grep -v "workspace = true" | grep -v "=$SOROBAN_SDK_VERSION" | grep -q .; then
   echo "FAIL soroban-sdk: a Cargo.toml does not pin =$SOROBAN_SDK_VERSION" >&2; bad=1; fi
 if grep -rh '"@stellar/stellar-sdk"' --include=package.json --exclude-dir=node_modules . 2>/dev/null | grep -v "\"$STELLAR_JS_SDK_VERSION\"" | grep -q .; then
   echo "FAIL @stellar/stellar-sdk: a package.json does not pin $STELLAR_JS_SDK_VERSION" >&2; bad=1; fi
