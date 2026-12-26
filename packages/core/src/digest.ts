@@ -5,6 +5,7 @@ import { mlDsa65 } from "./mldsa.js";
 /** Signing context passed to ML-DSA (FIPS 204 context string, at most 255 bytes). */
 export const SIGNING_CONTEXT = new TextEncoder().encode("heirline/v1");
 export const OWNER_ACTION_DOMAIN = "heirline/v1/owner-action";
+export const HEIR_ACTION_DOMAIN = "heirline/v1/heir-action";
 
 export function networkId(passphrase: string): Uint8Array {
   return sha256(new TextEncoder().encode(passphrase));
