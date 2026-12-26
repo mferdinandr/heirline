@@ -265,3 +265,14 @@ fn typescript_signature_verifies_in_contract() {
     client.check_in(&public_key, &sig, &signed_at);
     assert_eq!(client.state().last_seen, signed_at);
 }
+
+#[test]
+fn check_in_submitted_a_day_late_does_not_extend_life() {
+    // A relayer may submit late (jitter, outage). The signed time is what counts, never the submission time.
+    let c = setup();
+    let signed = T0 + 400;
+    let sig = c.check_in(signed);
+    c.env.ledger().with_mut(|l| l.timestamp = signed + 86_400);
+    c.client.check_in(&pk(&c.env, &c.owner), &sig, &signed);
+    assert_eq!(c.client.state().last_seen, signed);
+}
