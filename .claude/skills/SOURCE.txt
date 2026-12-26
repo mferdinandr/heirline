@@ -1,0 +1,2 @@
+Official Stellar skills copied from https://github.com/stellar/stellar-dev-skill (Apache-2.0), commit d6062d6 (2026-12-25).
+Update with: npx skills add https://github.com/stellar/stellar-dev-skill
