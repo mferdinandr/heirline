@@ -5,7 +5,7 @@ import { entropyToMnemonic, mnemonicToEntropy, validateMnemonic } from "@scure/b
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { mlDsa65 } from "./mldsa.js";
 
-export type Role = "owner" | "heir";
+export type Role = "owner" | "heir" | "guardian";
 
 const HKDF_SALT = new TextEncoder().encode("heirline/v1");
 

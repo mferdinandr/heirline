@@ -161,3 +161,19 @@ fn invariant_5_holds_for_delay_claim_under_random_sequences() {
         assert!(s.claim_opened_at.is_some());
     }
 }
+
+/// The commitment computed by packages/core (TypeScript) equals the one computed in the contract.
+#[test]
+fn guardian_commitment_matches_typescript_vector() {
+    let raw = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/guardian-vector.json")).unwrap();
+    let f: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    let env = Env::default();
+    let mut pks: Vec<BytesN<PUBLIC_KEY_LEN>> = Vec::new(&env);
+    for k in f["pks"].as_array().unwrap() {
+        let raw: [u8; PUBLIC_KEY_LEN] = hex::decode(k.as_str().unwrap()).unwrap().try_into().unwrap();
+        pks.push_back(BytesN::from_array(&env, &raw));
+    }
+    let salt: [u8; 32] = hex::decode(f["saltHex"].as_str().unwrap()).unwrap().try_into().unwrap();
+    let c = guardian_commitment(&env, &pks, f["threshold"].as_u64().unwrap() as u32, &BytesN::from_array(&env, &salt));
+    assert_eq!(c.to_array().to_vec(), hex::decode(f["commitHex"].as_str().unwrap()).unwrap());
+}

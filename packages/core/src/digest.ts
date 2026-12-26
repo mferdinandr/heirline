@@ -6,6 +6,7 @@ import { mlDsa65 } from "./mldsa.js";
 export const SIGNING_CONTEXT = new TextEncoder().encode("heirline/v1");
 export const OWNER_ACTION_DOMAIN = "heirline/v1/owner-action";
 export const HEIR_ACTION_DOMAIN = "heirline/v1/heir-action";
+export const GUARDIAN_ACTION_DOMAIN = "heirline/v1/guardian-action";
 
 export function networkId(passphrase: string): Uint8Array {
   return sha256(new TextEncoder().encode(passphrase));
