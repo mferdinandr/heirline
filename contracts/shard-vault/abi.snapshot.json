@@ -1,0 +1,446 @@
+[
+  {
+    "udt_error_enum_v0": {
+      "name": "Error",
+      "cases": [
+        {
+          "name": "NotOwner",
+          "value": 1
+        },
+        {
+          "name": "InvalidTime",
+          "value": 2
+        },
+        {
+          "name": "InvalidAmount",
+          "value": 3
+        },
+        {
+          "name": "InvalidConfig",
+          "value": 4
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "name": "State",
+      "fields": [
+        {
+          "name": "claim_opened_at",
+          "type": {
+            "option": {
+              "value_type": "u64"
+            }
+          }
+        },
+        {
+          "name": "claimant_hash",
+          "type": {
+            "option": {
+              "value_type": {
+                "bytes_n": {
+                  "n": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "delay_used",
+          "type": "u64"
+        },
+        {
+          "name": "grace",
+          "type": "u64"
+        },
+        {
+          "name": "guardian_commit",
+          "type": {
+            "option": {
+              "value_type": {
+                "bytes_n": {
+                  "n": 32
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "heir_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "last_seen",
+          "type": "u64"
+        },
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "owner_hash",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "period",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  {
+    "event_v0": {
+      "name": "Spent",
+      "prefix_topics": [
+        "spent"
+      ],
+      "params": [
+        {
+          "name": "token",
+          "type": "address",
+          "location": "data"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "location": "data"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "udt_union_v0": {
+      "name": "Status",
+      "cases": [
+        {
+          "void_v0": {
+            "name": "Active"
+          }
+        },
+        {
+          "void_v0": {
+            "name": "Claiming"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "event_v0": {
+      "name": "HeirSet",
+      "prefix_topics": [
+        "heir_set"
+      ],
+      "params": [
+        {
+          "name": "heir_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          },
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "function_v0": {
+      "name": "spend",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "name": "to",
+          "type": "address"
+        },
+        {
+          "name": "amount",
+          "type": "i128"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "state",
+      "inputs": [],
+      "outputs": [
+        {
+          "udt": {
+            "name": "State"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "event_v0": {
+      "name": "CheckedIn",
+      "prefix_topics": [
+        "checked_in"
+      ],
+      "params": [
+        {
+          "name": "signed_at",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "name": "TimingSet",
+      "prefix_topics": [
+        "timing_set"
+      ],
+      "params": [
+        {
+          "name": "period",
+          "type": "u64",
+          "location": "data"
+        },
+        {
+          "name": "grace",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "function_v0": {
+      "name": "status",
+      "inputs": [],
+      "outputs": [
+        {
+          "udt": {
+            "name": "Status"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "name": "check_in",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "signed_at",
+          "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "set_heir",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "heir_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "event_v0": {
+      "name": "OwnerRotated",
+      "prefix_topics": [
+        "owner_rotated"
+      ],
+      "params": [
+        {
+          "name": "new_owner_hash",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          },
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "function_v0": {
+      "name": "set_timing",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "period",
+          "type": "u64"
+        },
+        {
+          "name": "grace",
+          "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "rotate_owner",
+      "inputs": [
+        {
+          "name": "old_pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "old_sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "new_pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "new_sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "__constructor",
+      "inputs": [
+        {
+          "name": "owner_hash",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "heir_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "period",
+          "type": "u64"
+        },
+        {
+          "name": "grace",
+          "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  }
+]

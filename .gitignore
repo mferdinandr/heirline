@@ -9,3 +9,4 @@ dist/
 *.mnemonic
 .heirline/
 .DS_Store
+test_snapshots/
