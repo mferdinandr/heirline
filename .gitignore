@@ -10,3 +10,5 @@ dist/
 .heirline/
 .DS_Store
 test_snapshots/
+test-results/
+playwright-report/
