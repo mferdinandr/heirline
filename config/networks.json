@@ -1,0 +1,17 @@
+{
+  "testnet": {
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "explorer": "https://stellar.expert/explorer/testnet",
+    "pool": { "xlm": null, "eurc": null, "note": "Non-GVK SPP pool addresses; filled in by c02" },
+    "tokens": { "eurc": null }
+  },
+  "mainnet": {
+    "passphrase": "Public Global Stellar Network ; September 2015",
+    "rpcUrl": null,
+    "explorer": "https://stellar.expert/explorer/public",
+    "pool": null,
+    "tokens": {},
+    "note": "Pool is testnet-only. Set rpcUrl from an RPC provider before the c21 mainnet cycle."
+  }
+}

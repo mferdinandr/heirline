@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+# Contract crates register here as their changes land (c04+).
+members = []
+
+[workspace.dependencies]
+soroban-sdk = "=30.0.0"
