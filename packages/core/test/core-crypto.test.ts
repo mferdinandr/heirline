@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { readFileSync, existsSync } from "node:fs";
-import { StrKey } from "@stellar/stellar-sdk";
+import { StrKey, nativeToScVal } from "@stellar/stellar-sdk";
 import {
   actionDigest, deriveKeypair, heirCommit, ownerHash, PUBLIC_KEY_BYTES, SIGNATURE_BYTES,
-  seedToWords, signDigest, verifyDigest, wordsToSeed, generateSeed,
+  seedToWords, signDigest, verifyDigest, wordsToSeed, generateSeed, networkId,
 } from "../src/index.js";
 
 const seed = new Uint8Array(32).map((_, i) => i + 1);
@@ -69,6 +69,39 @@ describe("action digest and signing", () => {
     const d = actionDigest(base), sig = signDigest(d, owner.secretKey);
     expect(verifyDigest(sig, d, owner.publicKey, new TextEncoder().encode("other"))).toBe(false);
   });
+});
+
+describe("contract interop fixture", () => {
+  const path = new URL("../../../testdata/interop-check-in.json", import.meta.url);
+  const SIGNED_AT = 1000400n;
+  const build = () => {
+    const owner = deriveKeypair(seed, "owner", 0);
+    const digest = actionDigest({ networkPassphrase: PASS, vault: VAULT, nonce: 0n, action: "check_in", args: [nativeToScVal(SIGNED_AT, { type: "u64" })] });
+    return {
+      publicKeyHex: bytesToHex(owner.publicKey),
+      vault: VAULT,
+      networkPassphrase: PASS,
+      networkIdHex: bytesToHex(networkId(PASS)),
+      nonce: 0,
+      signedAt: Number(SIGNED_AT),
+      digestHex: bytesToHex(digest),
+      signatureHex: bytesToHex(signDigest(digest, owner.secretKey)),
+    };
+  };
+  it("committed fixture is a valid signature over its digest (unit)", () => {
+    const f = JSON.parse(readFileSync(path, "utf8"));
+    const owner = deriveKeypair(seed, "owner", 0);
+    expect(f.publicKeyHex).toBe(bytesToHex(owner.publicKey));
+    const digest = actionDigest({ networkPassphrase: PASS, vault: VAULT, nonce: 0n, action: "check_in", args: [nativeToScVal(SIGNED_AT, { type: "u64" })] });
+    expect(f.digestHex).toBe(bytesToHex(digest));
+    expect(verifyDigest(hexToBytes(f.signatureHex), digest, owner.publicKey)).toBe(true);
+  });
+  if (process.env.UPDATE_VECTORS === "1") {
+    it("writes interop fixture", async () => {
+      const { writeFileSync } = await import("node:fs");
+      writeFileSync(path, JSON.stringify(build(), null, 2) + "\n");
+    });
+  }
 });
 
 describe("golden vectors", () => {
