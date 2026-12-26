@@ -108,9 +108,9 @@ export async function createMockBackend(home = mkdtempSync(join(tmpdir(), "heirl
     balanceOf: async (a: string) => balances.get(a) ?? 0n,
   };
 
-  const makeCtx = (parsed: Parsed, env: Record<string, string | undefined>, capture: { onLine: (l: string) => void }): Ctx =>
+  const makeCtx = (parsed: Parsed, env: Record<string, string | undefined>, capture: { onLine: (l: string) => void }, homeFor = home): Ctx =>
     buildCtxFromParts({
-      parsed, env, home, relayerUrl, submitter, reader, pool: () => pool, rng: csprng, now: nowSec, factory: "CMOCKFACTORY", nativeToken: NATIVE,
+      parsed, env, home: homeFor, relayerUrl, submitter, reader, pool: () => pool, rng: csprng, now: nowSec, factory: "CMOCKFACTORY", nativeToken: NATIVE,
       sleep: (ms) => new Promise((r) => setTimeout(r, Math.min(ms, 300))), // fast, but visibly in steps
       networkName: "testnet", baseLabels: ["MOCK backend (no real chain, no real funds)"], out: { capture: true, onLine: capture.onLine },
     });
