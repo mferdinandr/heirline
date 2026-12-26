@@ -15,6 +15,7 @@ export default defineConfig({
   projects: [
     { name: "owner", testMatch: /owner\.spec/, use: { baseURL: "http://127.0.0.1:8799" } },
     { name: "heir", testMatch: /heir\.spec/, use: { baseURL: "http://127.0.0.1:8798" } },
+    { name: "notary", testMatch: /notary\.spec/, use: { baseURL: "http://127.0.0.1:8797" } },
   ],
-  webServer: [server(8799), server(8798)],
+  webServer: [server(8799), server(8798), server(8797)],
 });

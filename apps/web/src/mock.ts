@@ -6,7 +6,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { buildCtxFromParts, type Ctx, type Parsed } from "@heirline/cli";
-import { csprng, heirCommit } from "@heirline/core";
+import { csprng, heirCommit, type PriceFeed } from "@heirline/core";
 import { MockPoolAdapter } from "@heirline/pool-adapter";
 import { Chain, createRelayer, type VaultState } from "@heirline/relayer";
 
@@ -122,6 +122,8 @@ export async function createMockBackend(home = mkdtempSync(join(tmpdir(), "heirl
     balance: (a: string) => balances.get(a) ?? 0n,
     states,
     submitter,
+    /** Fake price sources for the notary report: two close, one wild, so the outlier rule is visible. */
+    feeds: (): PriceFeed[] => ["MOCK-A", "MOCK-B", "MOCK-C"].map((name, i) => ({ name, read: async () => ({ price: [0.1, 0.11, 0.5][i], updatedAt: nowSec() - 30 }) })),
     makeCtx,
     baseCtx: (env: Record<string, string | undefined>) => makeCtx({ positionals: [], flags: {} }, env, { onLine: () => undefined }),
     close: () => server.close(),

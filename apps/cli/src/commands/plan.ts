@@ -62,7 +62,7 @@ export async function planCreate(c: Ctx, p: Parsed) {
 /** Per-heir view of the plan. Contains only that heir's shards: no amounts, no percentages, no other heirs. */
 export async function packageExport(c: Ctx, p: Parsed) {
   const plan = loadPlan(planPath(c));
-  const heirId = need(p.flags, "heir");
+  const heirId = p.flags.notary === true ? "" : need(p.flags, "heir");
   const v1: PlanV1 = {
     version: 1,
     network: c.networkPassphrase,
@@ -74,8 +74,15 @@ export async function packageExport(c: Ctx, p: Parsed) {
       }),
     })),
   };
-  const pkg = heirView(v1, heirId);
   const out = need(p.flags, "out");
+  if (p.flags.notary === true) {
+    // For a notary: every shard's address and commitment, with pseudonymous heir labels. No keys, no amounts, no percentages.
+    const view: PlanV1 = { ...v1, heirs: v1.heirs.map((h, i) => ({ ...h, id: `heir-${i + 1}` })) };
+    writeFileSync(out, JSON.stringify(view, null, 2));
+    c.out.line(`Wrote the notary view (${view.heirs.reduce((a, h) => a + h.shards.length, 0)} shard(s)) to ${out}. It holds no keys.`);
+    return c.out.result({ ok: true, notary: true, out });
+  }
+  const pkg = heirView(v1, heirId);
   writeFileSync(out, JSON.stringify(pkg, null, 2));
   c.out.line(`Wrote ${pkg.shards.length} shard(s) for ${heirId} to ${out}. Give this file to the heir; it holds no keys.`);
   c.out.result({ ok: true, heir: heirId, shards: pkg.shards.length, out });

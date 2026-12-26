@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { CliError, keyPath, loadPlan, loadSeed, parseArgs, planPath, run, type Ctx } from "@heirline/cli";
-import { deriveKeypair, parsePackage, seedToWords } from "@heirline/core";
+import { deriveKeypair, parsePackage, seedToWords, valueWithFeeds, verifyShards, type PriceFeed, type ShardEntry } from "@heirline/core";
 import { parseAmount } from "@heirline/pool-adapter";
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -27,6 +27,8 @@ export interface WebOptions {
   extraStatus?: () => Record<string, unknown>;
   /** Mock only: move the fake clock so demo timers can be walked through. */
   advanceClock?: (seconds: number) => void;
+  /** Price sources for the notary report. Empty means valuation is reported as unavailable. */
+  feeds?: () => PriceFeed[];
 }
 
 interface Job {
@@ -134,7 +136,8 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
       const page = (f: string) => send(200, readFileSync(join(PUBLIC, f), "utf8").replace("__TOKEN__", token), "text/html; charset=utf-8");
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return page("index.html");
       if (req.method === "GET" && url.pathname === "/heir") return page("heir.html");
-      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
+      if (req.method === "GET" && url.pathname === "/notary") return page("notary.html");
+      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
       if (req.headers["x-heirline-token"] !== token) return send(403, { error: "missing or wrong token" });
 
       if (req.method === "GET" && url.pathname === "/api/status") {
@@ -172,6 +175,26 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
         if (o.mode !== "mock" || !o.advanceClock) return send(404, { error: "not found" });
         o.advanceClock(Number(b.seconds));
         return send(200, { ok: true });
+      }
+
+      // ---- notary page: read-only, needs no passphrase and no key
+      if (url.pathname === "/api/notary/verify") {
+        const c = o.baseCtx({});
+        const doc = JSON.parse(need(b.text, "package text")) as { version?: number; heirs?: { shards: ShardEntry[] }[]; shards?: ShardEntry[] };
+        if (doc.version !== 1) throw new CliError("unsupported package version");
+        const shards: ShardEntry[] = doc.heirs ? doc.heirs.flatMap((h) => h.shards) : (doc.shards ?? []);
+        if (shards.length === 0) throw new CliError("the package lists no shards");
+        const checks = await verifyShards(shards, { heirCommit: async (a) => (await c.reader.readState(a).catch(() => null))?.heir_commit ?? null });
+        const balances = await Promise.all(shards.map(async (s) => ({ address: s.address, stroops: c.reader.balanceOf ? (await c.reader.balanceOf(s.address).catch(() => 0n)).toString() : "0" })));
+        const total = balances.reduce((a, x) => a + BigInt(x.stroops), 0n);
+        const feeds = o.feeds?.() ?? [];
+        const valuation = feeds.length ? await valueWithFeeds(feeds, { now: c.now() }) : { price: null, used: [], excluded: [], note: "no price source configured, so no value is shown" };
+        const xlm = Number(total) / 1e7;
+        return send(200, {
+          generatedAt: new Date(c.now() * 1000).toISOString(), network: c.networkName, labels: c.out.o.labels,
+          verification: checks, allMatch: checks.every((x) => x.ok), balances, totalXlm: xlm,
+          valuation: { ...valuation, quote: "USD", value: valuation.price === null ? null : xlm * valuation.price },
+        });
       }
       if (!passphrase) return send(400, { error: "unlock first" });
       const c = o.baseCtx(env());
