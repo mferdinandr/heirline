@@ -22,7 +22,7 @@ Jalankan seluruh OpenSpec (`c01`..`c21` di `openspec/ROADMAP.md`) secara berurut
 - Keputusan otonom (dari pemilik proyek): jika ada instalasi atau pertanyaan lain, langsung pilih opsi rekomendasi tanpa bertanya, lalu catat pilihannya di ringkasan. Instalasi lokal (cargo/npm/brew/rustup) dan akun testnet sekali pakai boleh dilakukan.
 - Tetap berhenti dan tanya (MCQ) hanya untuk hal yang tidak bisa diputuskan sendiri: butuh dana asli atau kunci mainnet, tindakan destruktif, atau spec bertentangan dengan source of truth.
 - Jangan memangkas fitur karena waktu. Yang belum jalan ditulis "belum selesai" atau "mock" di README.
-- Status terakhir: c01-c20 selesai (bukti testnet di docs/evidence.md; spike di docs/spikes/). Tool lokal: stellar CLI 30.0.1, spp 0.5.0 (disclaimer SPP diterima pemilik), akun testnet heirline-dev dan heirline-relayer. Berikutnya: c21 (release-evidence; mainnet butuh dana asli, tanya MCQ).
+- Status terakhir: c01-c21 selesai kecuali siklus mainnet (c21 tugas 1.1-1.3, dilewati pemilik; butuh dana asli) (bukti testnet di docs/evidence.md; spike di docs/spikes/). Tool lokal: stellar CLI 30.0.1, spp 0.5.0 (disclaimer SPP diterima pemilik), akun testnet heirline-dev dan heirline-relayer. Berikutnya: siklus mainnet jika pemilik menyediakan akun mainnet; lalu arsipkan change.
 
 ## UI: make it simple
 
