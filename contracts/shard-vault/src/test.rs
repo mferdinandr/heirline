@@ -10,31 +10,31 @@ use soroban_sdk::{
 
 use crate::{action_digest, ShardVault, ShardVaultArgs, ShardVaultClient, Status, CONTEXT, PUBLIC_KEY_LEN, SIGNATURE_LEN};
 
-type Key = ExpandedSigningKey<MlDsa65>;
+pub(crate) type Key = ExpandedSigningKey<MlDsa65>;
 
-fn key(seed: u8) -> Key {
+pub(crate) fn key(seed: u8) -> Key {
     ExpandedSigningKey::from_seed(&[seed; 32].into())
 }
-fn pk(e: &Env, k: &Key) -> BytesN<PUBLIC_KEY_LEN> {
+pub(crate) fn pk(e: &Env, k: &Key) -> BytesN<PUBLIC_KEY_LEN> {
     BytesN::from_array(e, &k.verifying_key().encode().into())
 }
-fn hash(e: &Env, pk: &BytesN<PUBLIC_KEY_LEN>) -> BytesN<32> {
+pub(crate) fn hash(e: &Env, pk: &BytesN<PUBLIC_KEY_LEN>) -> BytesN<32> {
     e.crypto().sha256(&Bytes::from(pk.clone())).to_bytes()
 }
-fn sign_digest(e: &Env, k: &Key, d: &BytesN<32>) -> BytesN<SIGNATURE_LEN> {
+pub(crate) fn sign_digest(e: &Env, k: &Key, d: &BytesN<32>) -> BytesN<SIGNATURE_LEN> {
     let s = k.sign_deterministic(d.to_array().as_slice(), CONTEXT).unwrap();
     BytesN::from_array(e, &s.encode().into())
 }
 
-struct Ctx<'a> {
-    env: Env,
-    client: ShardVaultClient<'a>,
-    owner: Key,
+pub(crate) struct Ctx<'a> {
+    pub(crate) env: Env,
+    pub(crate) client: ShardVaultClient<'a>,
+    pub(crate) owner: Key,
 }
 
-const T0: u64 = 1_000_000;
+pub(crate) const T0: u64 = 1_000_000;
 
-fn setup<'a>() -> Ctx<'a> {
+pub(crate) fn setup<'a>() -> Ctx<'a> {
     let env = Env::default();
     env.ledger().with_mut(|l| l.timestamp = T0);
     let owner = key(1);
@@ -47,14 +47,14 @@ fn setup<'a>() -> Ctx<'a> {
 }
 
 impl<'a> Ctx<'a> {
-    fn digest(&self, action: &str, args: Vec<Val>) -> BytesN<32> {
+    pub(crate) fn digest(&self, action: &str, args: Vec<Val>) -> BytesN<32> {
         let nonce = self.client.state().nonce;
         self.env.as_contract(&self.client.address, || action_digest(&self.env, nonce, Symbol::new(&self.env, action), args))
     }
-    fn sign(&self, k: &Key, action: &str, args: Vec<Val>) -> BytesN<SIGNATURE_LEN> {
+    pub(crate) fn sign(&self, k: &Key, action: &str, args: Vec<Val>) -> BytesN<SIGNATURE_LEN> {
         sign_digest(&self.env, k, &self.digest(action, args))
     }
-    fn check_in(&self, at: u64) -> BytesN<SIGNATURE_LEN> {
+    pub(crate) fn check_in(&self, at: u64) -> BytesN<SIGNATURE_LEN> {
         self.sign(&self.owner, "check_in", vec![&self.env, at.into_val(&self.env)])
     }
 }
