@@ -4,8 +4,11 @@ import { jitterTimes } from "./queue.js";
 
 export interface ProvisionOptions {
   relayerUrl: string;
-  ownerHash: string; // hex
-  commitments: { index: number; heirCommit: string }[];
+  /** Default owner_hash (hex). Each commitment may carry its own: every shard should have a distinct owner key. */
+  ownerHash?: string;
+  commitments: { index: number; heirCommit: string; ownerHash?: string }[];
+  /** Replace the HTTP call, e.g. to create shards directly without a relayer. */
+  create?: (p: { salt: string; ownerHash: string; heirCommit: string; period: number; grace: number }) => Promise<{ shard: string; hash: string }>;
   period: number;
   grace: number;
   /** Spread creation over this many seconds, in random order. */
@@ -37,9 +40,17 @@ export async function provisionShards(o: ProvisionOptions): Promise<ProvisionedS
   const out: ProvisionedShard[] = [];
   for (let i = 0; i < order.length; i++) {
     await sleep(Math.max(0, times[i] - now()));
+    const ownerHash = order[i].ownerHash ?? o.ownerHash;
+    if (!ownerHash) throw new Error(`shard ${order[i].index} has no owner hash`);
+    const salt = bytesToHex(randomBytes(32));
+    if (o.create) {
+      const r = await o.create({ salt, ownerHash, heirCommit: order[i].heirCommit, period: o.period, grace: o.grace });
+      out.push({ index: order[i].index, shard: r.shard, txHash: r.hash });
+      continue;
+    }
     const res = await f(`${o.relayerUrl}/shard`, {
       method: "POST",
-      body: JSON.stringify({ salt: bytesToHex(randomBytes(32)), owner_hash: o.ownerHash, heir_commit: order[i].heirCommit, period: String(o.period), grace: String(o.grace) }),
+      body: JSON.stringify({ salt, owner_hash: ownerHash, heir_commit: order[i].heirCommit, period: String(o.period), grace: String(o.grace) }),
     });
     const body = (await res.json()) as { hash?: string; shard?: string; message?: string };
     if (!res.ok || !body.shard || !body.hash) throw new Error(`shard ${order[i].index} failed: ${body.message ?? res.status}`);

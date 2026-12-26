@@ -1,6 +1,6 @@
 import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { hexToBytes } from "@noble/hashes/utils.js";
-import { GUARDIAN_ACTION_DOMAIN, HEIR_ACTION_DOMAIN, OWNER_ACTION_DOMAIN } from "./digest.js";
+import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
+import { actionDigest, GUARDIAN_ACTION_DOMAIN, HEIR_ACTION_DOMAIN, OWNER_ACTION_DOMAIN, signDigest } from "./digest.js";
 
 /** Wire format shared by the relayer, the CLI and the web app: strings for bytes (hex), ints (decimal) and addresses. */
 export type ActionParams = Record<string, string | string[]>;
@@ -89,4 +89,22 @@ export function callArgs(method: string, p: ActionParams): xdr.ScVal[] {
 /** The ScVal arguments that go into the signed digest. */
 export function digestArgs(method: string, p: ActionParams): xdr.ScVal[] {
   return actionSpec(method).signed.map((n) => paramToScVal(n, p));
+}
+
+/**
+ * Sign a single-signer action (owner or heir) and return the full params to send: the given params plus `pk` and `sig`.
+ * `domain` defaults to the action's own domain. The secret key never leaves this call.
+ */
+export function signAction(o: {
+  method: string;
+  vault: string;
+  nonce: bigint;
+  passphrase: string;
+  params: ActionParams;
+  key: { publicKey: Uint8Array; secretKey: Uint8Array };
+}): ActionParams {
+  const spec = actionSpec(o.method);
+  if (spec.role !== "owner" && spec.role !== "heir") throw new Error(`${o.method} is not a single-signer action`);
+  const d = actionDigest({ domain: spec.domain, networkPassphrase: o.passphrase, vault: o.vault, nonce: o.nonce, action: o.method, args: digestArgs(o.method, o.params) });
+  return { ...o.params, pk: bytesToHex(o.key.publicKey), sig: bytesToHex(signDigest(d, o.key.secretKey)) };
 }

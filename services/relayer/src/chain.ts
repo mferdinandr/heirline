@@ -7,16 +7,21 @@ export class ChainError extends Error {}
 /** Talks to Soroban RPC. The keypair is a FEE PAYER only: it has no authority over any vault. */
 export class Chain {
   private readonly server: rpc.Server;
+  private readonly payerKey: string;
+  private readonly payer?: Keypair;
   private lock: Promise<unknown> = Promise.resolve();
-  constructor(readonly rpcUrl: string, readonly passphrase: string, private readonly payer: Keypair) {
+  /** `payer` may be a public key (G...) for read-only use, e.g. by an heir with no funds. Sending then throws. */
+  constructor(readonly rpcUrl: string, readonly passphrase: string, payer: Keypair | string) {
+    this.payerKey = typeof payer === "string" ? payer : payer.publicKey();
+    this.payer = typeof payer === "string" ? undefined : payer;
     this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
   }
   get payerAddress(): string {
-    return this.payer.publicKey();
+    return this.payerKey;
   }
 
   private async prepare(contractId: string, method: string, args: xdr.ScVal[]) {
-    const account = await this.server.getAccount(this.payer.publicKey());
+    const account = await this.server.getAccount(this.payerKey);
     const tx = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: this.passphrase })
       .addOperation(new Contract(contractId).call(method, ...args))
       .setTimeout(120)
@@ -61,6 +66,7 @@ export class Chain {
     const run = async () => {
       const { tx, sim } = await this.prepare(contractId, method, args);
       const prepared = rpc.assembleTransaction(tx, sim).build();
+      if (!this.payer) throw new ChainError("read-only chain: no fee payer configured");
       prepared.sign(this.payer);
       const sent = await this.server.sendTransaction(prepared);
       if (sent.status === "ERROR") throw new ChainError(`submit failed: ${JSON.stringify(sent.errorResult ?? sent.status)}`);
