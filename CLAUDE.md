@@ -14,3 +14,18 @@ Commit dan push secara modular dan cukup sering (diminta pemilik proyek; ini men
 - Pada OpenSpec: commit di akhir tiap grup tugas yang selesai, minimal satu commit per change; jangan menumpuk banyak change dalam satu commit.
 - Format pesan: `type(scope): short english sentence` (imperative, lowercase, tanpa titik). Jangan tambahkan `Co-Authored-By` atau atribusi Claude.
 - Jangan commit rahasia (`.env`, seed, kunci). Jangan push jika `make verify` merah.
+
+## Goal aktif
+
+Jalankan seluruh OpenSpec (`c01`..`c21` di `openspec/ROADMAP.md`) secara berurutan sampai semua tugas tercentang, `make verify` hijau, dan `openspec validate --all --strict` lolos.
+- Kerjakan satu change per putaran: apply -> regression gate -> commit modular -> push -> change berikutnya.
+- Berhenti dan tanya (MCQ) hanya jika terblokir: butuh izin instalasi, butuh kunci atau dana, spike gagal sehingga arsitektur berubah, atau spec bertentangan dengan source of truth.
+- Jangan memangkas fitur karena waktu. Yang belum jalan ditulis "belum selesai" atau "mock" di README.
+- Status terakhir: c01 selesai. Berikutnya c02.
+
+## UI: make it simple
+
+Untuk c16-c19 (web): UI sederhana dulu. Fungsi dan kejujuran lebih penting daripada tampilan.
+- Satu halaman per peran (owner, heir, notary), HTML/CSS polos, tanpa library UI besar, tanpa animasi, tanpa desain kustom.
+- Tetap wajib: label DEMO/MOCK/testnet, daftar batasan, lint kata terlarang, dan semua skenario spec.
+- Polesan visual hanya jika semua change lain sudah selesai.

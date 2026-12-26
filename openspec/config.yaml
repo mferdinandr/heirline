@@ -18,6 +18,7 @@ rules:
     - Every scenario is a test case. Name the test layer in the scenario title suffix when useful, e.g. "(unit)", "(contract)", "(e2e)".
     - Never add scenarios that put heir identity, share percentage, or plan-package hash on-chain.
   design:
+    - Web changes (c16-c19) use a deliberately simple UI: one plain page per role, no custom visual design, no heavy UI library. All spec scenarios still apply.
     - State which existing public interfaces are touched. Default answer must be "none; additive only".
     - Contract changes MUST be additive: new functions/keys only. Existing function signatures, storage keys, error codes, event names, and digest domain strings are frozen once released by their owning change.
   tasks:
