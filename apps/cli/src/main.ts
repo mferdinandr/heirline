@@ -8,12 +8,12 @@ import { MockPoolAdapter, SppCliAdapter, type PoolAdapter } from "@heirline/pool
 import { Chain } from "@heirline/relayer";
 import { CliError, parseArgs, str, type Parsed } from "./args.js";
 import { run } from "./run.js";
-import { Out } from "./out.js";
+import { Out, type OutOptions } from "./out.js";
 import type { Ctx, Submitter } from "./ctx.js";
 
 const NETWORKS = JSON.parse(readFileSync(new URL("../../../config/networks.json", import.meta.url), "utf8")) as Record<string, { passphrase: string; rpcUrl: string | null; pool: { xlm: string | null }; factory?: string }>;
 
-export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>): Ctx {
+export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>, outExtra: Partial<OutOptions> = {}): Ctx {
   const f = parsed.flags;
   const home = str(f, "home") ?? env.HEIRLINE_HOME ?? join(homedir(), ".heirline");
   const networkName = str(f, "network") ?? "testnet";
@@ -75,7 +75,7 @@ export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>
 
   const demo = f.demo === true || (existsSync(join(home, "plan.json")) && (JSON.parse(readFileSync(join(home, "plan.json"), "utf8")) as { demo?: boolean }).demo === true);
   const labels = [networkName, ...(demo ? ["DEMO timers (short on purpose)"] : []), ...(str(f, "pool") === "mock" ? ["MOCK pool (no real funds)"] : [])];
-  const out = new Out({ json: f.json === true, labels, verbose: f.verbose === true });
+  const out = new Out({ json: f.json === true, labels, verbose: f.verbose === true, ...outExtra });
   return {
     home, out, env, now: () => Math.floor(Date.now() / 1000), rng: csprng, sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     networkPassphrase: net.passphrase, networkName, relayerUrl, submitter, reader: { readState: async (v) => (await getChain()).readState(v), listShards: async (f, n) => (await getChain()).listShards(f, n) }, pool, fetch, factory,

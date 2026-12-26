@@ -6,6 +6,10 @@ export interface OutOptions {
   labels: string[];
   write?: (s: string) => void;
   verbose?: boolean;
+  /** Keep human lines AND machine results in memory instead of printing (used by the web server). */
+  capture?: boolean;
+  /** Called with every captured line as it happens, e.g. to stream progress. */
+  onLine?: (line: string) => void;
 }
 
 /**
@@ -14,6 +18,7 @@ export interface OutOptions {
  */
 export class Out {
   readonly lines: string[] = [];
+  readonly results: Record<string, unknown>[] = [];
   private secrets: string[] = [];
   private readonly write: (s: string) => void;
   constructor(readonly o: OutOptions) {
@@ -29,14 +34,15 @@ export class Out {
   private emit(text: string) {
     const t = this.clean(text);
     this.lines.push(t);
-    this.write(t);
+    this.o.onLine?.(t);
+    if (!this.o.capture) this.write(t);
   }
   banner(): void {
-    if (!this.o.json && this.o.labels.length) this.emit(`[${this.o.labels.join(" | ")}]`);
+    if (!this.o.json && !this.o.capture && this.o.labels.length) this.emit(`[${this.o.labels.join(" | ")}]`);
   }
-  /** Human text (ignored with --json). */
+  /** Human text (ignored with --json unless capturing). */
   line(text = ""): void {
-    if (!this.o.json) this.emit(text);
+    if (!this.o.json || this.o.capture) this.emit(text);
   }
   /** Extra detail, only with --verbose. */
   debug(text: string): void {
@@ -44,6 +50,11 @@ export class Out {
   }
   /** Machine output (printed only with --json). BigInt becomes a decimal string. */
   result(data: Record<string, unknown>): void {
+    const full = JSON.parse(JSON.stringify({ labels: this.o.labels, ...data }, (_k, v) => (typeof v === "bigint" ? v.toString() : v))) as Record<string, unknown>;
+    if (this.o.capture) {
+      this.results.push(full);
+      return;
+    }
     if (this.o.json) this.emit(JSON.stringify({ labels: this.o.labels, ...data }, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
   }
   /** The ONLY way to print a secret: explicit backup display. Bypasses redaction on purpose. */

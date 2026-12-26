@@ -5,3 +5,6 @@ export * from "./ctx.js";
 export * from "./estimate.js";
 export * from "./plan-state.js";
 export * from "./run.js";
+export { buildCtx } from "./main.js";
+export * from "./commands/pool.js";
+export * from "./ctx-build.js";

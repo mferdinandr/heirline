@@ -7,3 +7,4 @@ export * from "./privacy/index.js";
 export * from "./actions.js";
 export * from "./invite/index.js";
 export * from "./scan.js";
+export * from "./copy-lint.js";
