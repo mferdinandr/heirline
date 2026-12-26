@@ -1,15 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Initialization
-The vault SHALL be initialized once with owner_hash, heir_commit, period, and grace, and SHALL reject a second initialization.
+The vault SHALL be initialized exactly once, atomically at deploy time through `__constructor(owner_hash, heir_commit, period, grace)`, and SHALL expose no function that can initialize it again.
 
-#### Scenario: First init succeeds (contract)
-- **WHEN** init is called on a fresh vault
+#### Scenario: Constructor sets state (contract)
+- **WHEN** the vault is deployed with the constructor arguments
 - **THEN** state shows the given values and status Active
 
-#### Scenario: Second init rejected (contract)
-- **WHEN** init is called again
-- **THEN** the call fails with AlreadyInitialized
+#### Scenario: Zero timing rejected (contract)
+- **WHEN** the constructor is given period 0 or grace 0
+- **THEN** deployment fails with InvalidConfig
 
 ### Requirement: Owner authorization
 Owner actions SHALL require a valid ML-DSA-65 signature over the action digest and a public key whose SHA-256 equals owner_hash, checked before signature verification.

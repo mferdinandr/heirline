@@ -1,27 +1,27 @@
 ## 1. Contract skeleton
 
-- [ ] 1.1 Create `contracts/shard-vault` crate; define storage keys, error enum, events
-- [ ] 1.2 Define full State struct including reserved claim/guardian fields
+- [x] 1.1 Create `contracts/shard-vault` crate; define storage keys, error enum, events
+- [x] 1.2 Define full State struct including reserved claim/guardian fields
 
 ## 2. Authorization
 
-- [ ] 2.1 Implement owner hash check then ML-DSA verify helper
-- [ ] 2.2 Implement nonce and digest reconstruction matching `core`
-- [ ] 2.3 Tests: valid, wrong key, bad signature, replay, cross-vault
+- [x] 2.1 Implement owner hash check then ML-DSA verify helper
+- [x] 2.2 Implement nonce and digest reconstruction matching `core`
+- [x] 2.3 Tests: valid, wrong key, bad signature, replay, cross-vault
 
 ## 3. Actions
 
-- [ ] 3.1 Implement init, state, check_in with time rules
-- [ ] 3.2 Implement spend with token client
-- [ ] 3.3 Implement set_heir, set_timing, rotate_owner
-- [ ] 3.4 Tests for each action and error
+- [x] 3.1 Implement `__constructor`, state, check_in with time rules
+- [x] 3.2 Implement spend with token client
+- [x] 3.3 Implement set_heir, set_timing, rotate_owner
+- [x] 3.4 Tests for each action and error
 
 ## 4. Vectors and ABI
 
-- [ ] 4.1 Test that golden vectors from c03 verify on-chain logic
-- [ ] 4.2 Generate `abi.snapshot.json` and CI diff check
-- [ ] 4.3 Add fuzz/property test: nonce monotonic, last_seen monotonic (invariants 4 and 6)
-- [ ] 4.4 Register `verify-shard-vault-core`
+- [x] 4.1 Test that golden vectors from c03 verify on-chain logic
+- [x] 4.2 Generate `abi.snapshot.json` and CI diff check
+- [x] 4.3 Add fuzz/property test: nonce monotonic, last_seen monotonic (invariants 4 and 6)
+- [x] 4.4 Register `verify-shard-vault-core`
 
 ## 5. Testnet deploy
 
