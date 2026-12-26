@@ -19,7 +19,8 @@ Commit dan push secara modular dan cukup sering (diminta pemilik proyek; ini men
 
 Jalankan seluruh OpenSpec (`c01`..`c21` di `openspec/ROADMAP.md`) secara berurutan sampai semua tugas tercentang, `make verify` hijau, dan `openspec validate --all --strict` lolos.
 - Kerjakan satu change per putaran: apply -> regression gate -> commit modular -> push -> change berikutnya.
-- Berhenti dan tanya (MCQ) hanya jika terblokir: butuh izin instalasi, butuh kunci atau dana, spike gagal sehingga arsitektur berubah, atau spec bertentangan dengan source of truth.
+- Keputusan otonom (dari pemilik proyek): jika ada instalasi atau pertanyaan lain, langsung pilih opsi rekomendasi tanpa bertanya, lalu catat pilihannya di ringkasan. Instalasi lokal (cargo/npm/brew/rustup) dan akun testnet sekali pakai boleh dilakukan.
+- Tetap berhenti dan tanya (MCQ) hanya untuk hal yang tidak bisa diputuskan sendiri: butuh dana asli atau kunci mainnet, tindakan destruktif, atau spec bertentangan dengan source of truth.
 - Jangan memangkas fitur karena waktu. Yang belum jalan ditulis "belum selesai" atau "mock" di README.
 - Status terakhir: c01 selesai. Berikutnya c02.
 
