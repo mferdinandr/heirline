@@ -19,6 +19,9 @@ export interface VaultState {
   heir_commit: Uint8Array;
   guardian_commit?: Uint8Array | null;
   last_seen: bigint;
+  period?: bigint;
+  grace?: bigint;
+  claim_opened_at?: bigint | null;
 }
 
 export interface SubmitRequest {

@@ -26,6 +26,8 @@ export interface InviteToken {
   id: string; // random 128-bit hex
   exp: number; // unix seconds
   shards: number; // how many shards this heir will control
+  /** First key index to use. 0 for a new heir; higher when an existing heir (same seed) receives more shards. */
+  startIndex?: number;
   ownerKemPk: string; // hex ML-KEM-768 public key, derived per invite
 }
 
@@ -36,11 +38,11 @@ export interface InviteResponse {
   commitments: { index: number; heirCommit: string }[];
 }
 
-export function createInvite(ownerSeed: Uint8Array, o: { shards: number; ttlSeconds: number; now: number; id?: string }): InviteToken {
+export function createInvite(ownerSeed: Uint8Array, o: { shards: number; ttlSeconds: number; now: number; id?: string; startIndex?: number }): InviteToken {
   if (!Number.isInteger(o.shards) || o.shards < 1 || o.shards > MAX_INVITE_SHARDS) throw new InviteInvalid("shards must be 1..32");
   if (!(o.ttlSeconds > 0)) throw new InviteInvalid("ttl must be positive");
   const id = o.id ?? bytesToHex(randomBytes(16));
-  return { v: INVITE_VERSION, id, exp: o.now + o.ttlSeconds, shards: o.shards, ownerKemPk: bytesToHex(deriveKemKeypair(ownerSeed, `invite:${id}`).publicKey) };
+  return { v: INVITE_VERSION, id, exp: o.now + o.ttlSeconds, shards: o.shards, ...(o.startIndex ? { startIndex: o.startIndex } : {}), ownerKemPk: bytesToHex(deriveKemKeypair(ownerSeed, `invite:${id}`).publicKey) };
 }
 
 export const inviteToLink = (t: InviteToken): string => Buffer.from(JSON.stringify(t)).toString("base64url");
@@ -68,9 +70,10 @@ export function deriveHeirSalt(seed: Uint8Array, shardIndex: number): Uint8Array
 export async function acceptInvite(token: InviteToken, o: { now: number; seed?: Uint8Array }): Promise<{ response: SealedPackage; words: string; seed: Uint8Array }> {
   if (o.now >= token.exp) throw new InviteExpired();
   const seed = o.seed ?? generateSeed();
-  const commitments = Array.from({ length: token.shards }, (_, index) => ({
-    index,
-    heirCommit: bytesToHex(heirCommit(deriveKeypair(seed, "heir", index).publicKey, deriveHeirSalt(seed, index))),
+  const start = token.startIndex ?? 0;
+  const commitments = Array.from({ length: token.shards }, (_, k) => ({
+    index: start + k,
+    heirCommit: bytesToHex(heirCommit(deriveKeypair(seed, "heir", start + k).publicKey, deriveHeirSalt(seed, start + k))),
   }));
   const body: InviteResponse = { version: 1, inviteId: token.id, commitments };
   const response = await sealPackage(body, hexToBytes(token.ownerKemPk), `invite:${token.id}`);

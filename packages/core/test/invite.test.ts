@@ -50,3 +50,14 @@ describe("invite (unit)", () => {
     expect(bytesToHex(deriveHeirSalt(seed, 3))).not.toBe(bytesToHex(deriveHeirSalt(seed, 4)));
   });
 });
+
+describe("invite startIndex (unit)", () => {
+  it("an existing heir seed gets commitments for later key indexes", async () => {
+    const heirSeed = new Uint8Array(32).fill(77);
+    const t = createInvite(OWNER_SEED, { shards: 2, ttlSeconds: 3600, now: NOW, startIndex: 4 });
+    const { response } = await acceptInvite(t, { now: NOW, seed: heirSeed });
+    const opened = await openInviteResponse(response, OWNER_SEED, t.id);
+    expect(opened.commitments.map((c) => c.index)).toEqual([4, 5]);
+    expect(opened.commitments[0].heirCommit).toBe(bytesToHex(heirCommit(deriveKeypair(heirSeed, "heir", 4).publicKey, deriveHeirSalt(heirSeed, 4))));
+  });
+});

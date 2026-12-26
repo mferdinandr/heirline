@@ -21,6 +21,7 @@ export interface ActionSpec {
 export const ACTIONS: Record<string, ActionSpec> = {
   check_in: { role: "owner", domain: OWNER_ACTION_DOMAIN, call: ["pk", "sig", "signed_at"], signed: ["signed_at"] },
   spend: { role: "owner", domain: OWNER_ACTION_DOMAIN, call: ["pk", "sig", "token", "to", "amount"], signed: ["token", "to", "amount"] },
+  set_heir: { role: "owner", domain: OWNER_ACTION_DOMAIN, call: ["pk", "sig", "heir_commit"], signed: ["heir_commit"] },
   set_guardians: { role: "owner", domain: OWNER_ACTION_DOMAIN, call: ["pk", "sig", "guardian_commit"], signed: ["guardian_commit"] },
   open_claim: { role: "heir", domain: HEIR_ACTION_DOMAIN, call: ["pk", "salt", "sig"], signed: [] },
   finish_claim: { role: "heir", domain: HEIR_ACTION_DOMAIN, call: ["pk", "sig"], signed: [] },
@@ -53,7 +54,7 @@ const uint = (v: string, type: "u64" | "u32") => {
 /** Convert one named param to its ScVal. Used for both the contract call and the signed digest. */
 export function paramToScVal(name: string, p: ActionParams): xdr.ScVal {
   switch (name) {
-    case "pk": case "sig": case "salt": case "guardian_commit":
+    case "pk": case "sig": case "salt": case "guardian_commit": case "heir_commit":
       return bytes(one(p[name], name));
     case "signed_at": case "delay":
       return uint(one(p[name], name), "u64");

@@ -6,3 +6,4 @@ export * from "./plan/index.js";
 export * from "./privacy/index.js";
 export * from "./actions.js";
 export * from "./invite/index.js";
+export * from "./scan.js";

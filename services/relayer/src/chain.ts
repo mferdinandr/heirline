@@ -49,6 +49,32 @@ export class Chain {
     return live - latest.sequence;
   }
 
+  /**
+   * Shard addresses announced by the factory's `shard_created` events within the last `lookbackLedgers`.
+   * Public RPC keeps events for a limited time (days); older shards need an archive RPC or the plan package.
+   */
+  async listShards(factory: string, lookbackLedgers = 100_000): Promise<string[]> {
+    const latest = (await this.server.getLatestLedger()).sequence;
+    const filters = [{ type: "contract" as const, contractIds: [factory] }];
+    const found: string[] = [];
+    let cursor: string | undefined;
+    // The RPC scans a bounded ledger window per call and may answer with no events but a newer cursor,
+    // so keep going until the cursor stops advancing.
+    for (let page = 0; page < 200; page++) {
+      const res = await this.server.getEvents(cursor ? { cursor, filters, limit: 200 } : { startLedger: Math.max(1, latest - lookbackLedgers), filters, limit: 200 });
+      for (const e of res.events) {
+        const topic = e.topic.length ? scValToNative(e.topic[0]) : undefined;
+        if (topic !== "shard_created") continue;
+        const v = scValToNative(e.value) as unknown;
+        const addr = typeof v === "string" ? v : (v as { shard?: string })?.shard;
+        if (addr) found.push(addr);
+      }
+      if (!res.cursor || res.cursor === cursor) break;
+      cursor = res.cursor;
+    }
+    return found;
+  }
+
   async readState(vault: string): Promise<VaultState> {
     const s = (await this.read(vault, "state")) as Record<string, unknown>;
     const b = (v: unknown) => (v ? new Uint8Array(v as Uint8Array) : null);
@@ -58,6 +84,9 @@ export class Chain {
       owner_hash: b(s.owner_hash)!,
       heir_commit: b(s.heir_commit)!,
       guardian_commit: b(s.guardian_commit),
+      period: BigInt(s.period as bigint),
+      grace: BigInt(s.grace as bigint),
+      claim_opened_at: s.claim_opened_at == null ? null : BigInt(s.claim_opened_at as bigint),
     };
   }
 
