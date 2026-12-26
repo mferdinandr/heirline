@@ -1,0 +1,20 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install Rust toolchain and wasm target
+        run: |
+          rustup update stable
+          rustup target add wasm32v1-none
+      - name: Install Stellar CLI (pinned)
+        run: cargo install --locked stellar-cli --version "$(. ./toolchain.env && echo $STELLAR_CLI_VERSION)"
+      - run: make doctor
+      - run: make verify
