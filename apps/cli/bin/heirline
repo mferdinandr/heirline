@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs the Heirline CLI from the repo (no build step). Usage: apps/cli/bin/heirline <command> [flags]
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec "$here/node_modules/.bin/tsx" "$here/src/main.ts" "$@"
