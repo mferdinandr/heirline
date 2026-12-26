@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Heirline: private, quantum-resistant crypto inheritance on Stellar (hackathon: Stellar Hacks Full Orbit).
+  Flow: owner wallet -> Stellar Private Payments pool (testnet only) -> ML-DSA-65 ShardVault (Soroban) -> heirs.
+  Read AGENTS.md first. Full design: ../heirline-source-of-truth.md (outside repo, Indonesian).
+  Toolchain: Protocol 30, Stellar CLI 30.0.1, soroban-sdk 30.0.0, JS SDK 17.4.0, Node >= 22.12.
+  Changes are ordered c01..c21 (see openspec/ROADMAP.md). Apply strictly in order; each change
+  lists the changes it depends on and must not break.
+
+rules:
+  proposal:
+    - Include a "Depends on" line (change ids) and a "Must not break" line (capabilities whose tests stay green).
+    - List only NEW capabilities unless a requirement truly changes; prefer ADDED over MODIFIED.
+    - Banned wording applies (see AGENTS.md): no "first", "anonymous", "mixer", "100% quantum-proof", "mainnet ready".
+  specs:
+    - Prefer ADDED requirements. A MODIFIED requirement needs justification in design.md and updated tests of the affected earlier capability.
+    - Every scenario is a test case. Name the test layer in the scenario title suffix when useful, e.g. "(unit)", "(contract)", "(e2e)".
+    - Never add scenarios that put heir identity, share percentage, or plan-package hash on-chain.
+  design:
+    - State which existing public interfaces are touched. Default answer must be "none; additive only".
+    - Contract changes MUST be additive: new functions/keys only. Existing function signatures, storage keys, error codes, event names, and digest domain strings are frozen once released by their owning change.
+  tasks:
+    - Last group MUST be "Regression gate": run `make verify` (all earlier capabilities) and `make verify-<this-capability>`; record contract IDs/tx hashes in docs/evidence.md when on-chain.
+    - Each implementation task is paired with its test task (write the test first or in the same group).
+    - Do not edit files owned by an earlier change except to add exports; if an edit is unavoidable, add a task that re-runs that capability's tests.
+    - Keep a change small enough to apply in one session (about 10-25 tasks).
