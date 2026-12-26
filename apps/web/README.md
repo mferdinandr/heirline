@@ -1,6 +1,6 @@
-# Heirline web (owner page)
+# Heirline web (owner page at `/`, heir page at `/heir`)
 
-One plain page. It talks to a small program on your own computer (127.0.0.1 only); the page holds no keys and no crypto.
+One plain page per role. It talks to a small program on your own computer (127.0.0.1 only); the page holds no keys and no crypto.
 The program wraps the same commands as the CLI, so the CLI and the page behave the same.
 
 ```
@@ -14,3 +14,10 @@ HEIRLINE_RELAYER=http://127.0.0.1:8787 HEIRLINE_SPP_ACCOUNT=<alias> HEIRLINE_SPP
 Tests: `pnpm --filter @heirline/web test` (copy lint, local API) and `pnpm --filter @heirline/web test:e2e` (Playwright, needs `playwright install chromium`).
 The browser can start only: keys init, plan create, invite, invite collect, fund, check-in, heir change, split change, shards add, inspect, package export.
 It cannot spend, claim, or print secrets (except the explicit "Show my 24 recovery words" button).
+
+## Heir page
+
+Open `/heir`. An heir needs no wallet and no XLM: paste the invite link, back up the 24 words (the page checks three of them),
+find your shards (from the owner's package file or by scanning the chain with your key), then open the claim when the period is over and finish it after the grace period.
+Once a shard is yours you can spend from it or name your own heir. The page lists only your own shards and shows a balance only for shards you control.
+Heir actions allowed from the browser: accept, find shards, claim open/finish, spend, set heir, backup check.

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heirline - heir</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 0 1rem 4rem; line-height: 1.4; }
+  #labels { position: sticky; top: 0; background: #fff3cd; border-bottom: 2px solid #b58900; padding: .4rem .6rem; font-weight: bold; }
+  section { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: .5rem; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 1px solid #ccc; padding: .25rem .4rem; text-align: left; font-size: .9rem; }
+  pre { background: #f4f4f4; padding: .5rem; overflow-x: auto; white-space: pre-wrap; }
+  label { display: block; margin: .3rem 0; }
+  button:disabled { opacity: .5; }
+  .warn { color: #8a1c1c; }
+</style>
+</head>
+<body data-token="__TOKEN__">
+<div id="labels" role="status">loading...</div>
+<h1>Heirline: heir</h1>
+<p>You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly if you prefer.</p>
+
+<section id="limits">
+  <h2>Limits you should know</h2>
+  <ul>
+    <li>You can only claim after the owner stops checking in for the full waiting period, and only after a further grace period. The owner can cancel the claim by checking in at any time before it ends.</li>
+    <li>Your 24 recovery words are the only way back to your inheritance if this device is lost. We cannot recover them for you.</li>
+    <li>The private pool used to fund shards is testnet-only and unaudited. Only the vault signatures (ML-DSA) are quantum-resistant.</li>
+    <li>Short DEMO timers are for demos only.</li>
+    <li>This is not a legal will and not legal advice.</li>
+  </ul>
+</section>
+
+<section id="unlock">
+  <h2>1. Unlock</h2>
+  <p>This page talks to a small program on your own computer. Your key file stays on disk, encrypted; the passphrase is kept in memory only.</p>
+  <label>Passphrase (8+ characters) <input id="pass" type="password" autocomplete="off"></label>
+  <button id="unlock-btn">Unlock</button>
+  <span id="unlock-msg"></span>
+</section>
+
+<section id="accept" hidden>
+  <h2>2. Accept your invite</h2>
+  <p>Paste the invite link you received. This creates your keys on this device and sends the owner only commitments, never keys.</p>
+  <label>Invite link <input id="link" size="60"></label>
+  <button id="accept-btn">Accept invite</button>
+  <pre id="accept-out"></pre>
+</section>
+
+<section id="backup" hidden>
+  <h2>3. Back up your recovery words</h2>
+  <p class="warn">Anyone with these words controls your inheritance. Write them on paper, offline.</p>
+  <p id="backup-state">Backup not confirmed yet.</p>
+  <button id="show-words-btn">Show my 24 recovery words</button>
+  <pre id="words-out"></pre>
+  <button id="challenge-btn">Check my backup</button>
+  <div id="challenge-box"></div>
+  <span id="challenge-msg"></span>
+</section>
+
+<section id="shards" hidden>
+  <h2>4. My shards</h2>
+  <p>Only shards made for you are listed. If the owner gave you a package file, paste it below, or let the app search the chain with your key.</p>
+  <button id="find-btn">Find my shards on chain</button>
+  <label>Or paste the package file <textarea id="pkg-text" rows="3" cols="60"></textarea></label>
+  <button id="pkg-btn">Use pasted package</button>
+  <pre id="find-out"></pre>
+  <table><thead><tr><th>#</th><th>Shard</th><th>Status</th><th>When</th><th></th></tr></thead><tbody id="shard-rows"></tbody></table>
+  <pre id="claim-out"></pre>
+</section>
+
+<section id="use" hidden>
+  <h2>5. Shards you control</h2>
+  <p>Once control has moved to your key you can spend from a shard, or keep it and name your own heir.</p>
+  <label>Shard <select id="use-shard"></select></label>
+  <label>Send to address <input id="to" size="56"></label>
+  <label>Amount (XLM) <input id="amount" value="1"></label>
+  <button id="spend-btn">Spend</button>
+  <label>Commitment from the person who should inherit from you <input id="commit" size="64"></label>
+  <button id="setheir-btn">Name my heir</button>
+  <pre id="use-out"></pre>
+</section>
+
+<script type="module" src="/heir.js"></script>
+</body>
+</html>

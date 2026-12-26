@@ -11,8 +11,8 @@ const home = process.env.HEIRLINE_HOME ?? join(homedir(), ".heirline");
 
 if (mock) {
   const b = await createMockBackend(process.env.HEIRLINE_HOME);
-  const { server } = createWebServer({ mode: "mock", makeCtx: b.makeCtx, baseCtx: b.baseCtx, relayerUrl: b.relayerUrl, extraStatus: () => ({ mockStats: b.stats() }) });
-  server.listen(port, "127.0.0.1", () => console.log(`Heirline owner page (MOCK backend, nothing is real): http://127.0.0.1:${port}  relayer ${b.relayerUrl}  home ${b.home}`));
+  const { server } = createWebServer({ mode: "mock", makeCtx: b.makeCtx, baseCtx: b.baseCtx, relayerUrl: b.relayerUrl, extraStatus: () => ({ mockStats: b.stats() }), advanceClock: b.advance });
+  server.listen(port, "127.0.0.1", () => console.log(`Heirline owner page (MOCK backend, nothing is real): http://127.0.0.1:${port}  heir page: http://127.0.0.1:${port}/heir  relayer ${b.relayerUrl}  home ${b.home}`));
 } else {
   const base = { ...process.env, HEIRLINE_HOME: home };
   const parse = (extra: string[] = []) => parseArgs(["--home", home, ...extra]);
@@ -21,5 +21,5 @@ if (mock) {
     makeCtx: (parsed, env, cap) => buildCtx(parsed, { ...base, ...env }, { capture: true, onLine: cap.onLine }),
     baseCtx: (env) => buildCtx(parse(), { ...base, ...env }, { capture: true }),
   });
-  server.listen(port, "127.0.0.1", () => console.log(`Heirline owner page: http://127.0.0.1:${port}  (testnet, local only)`));
+  server.listen(port, "127.0.0.1", () => console.log(`Heirline owner page: http://127.0.0.1:${port}  heir page: http://127.0.0.1:${port}/heir  (testnet, local only)`));
 }

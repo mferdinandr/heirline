@@ -1,14 +1,20 @@
 import { defineConfig } from "@playwright/test";
 
+const server = (port: number) => ({
+  command: `HEIRLINE_WEB_MODE=mock PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
+  url: `http://127.0.0.1:${port}/`,
+  reuseExistingServer: false,
+  timeout: 60_000,
+});
+
+// Each spec gets its own server (and so its own mock chain and home) so they cannot affect each other.
 export default defineConfig({
   testDir: "e2e",
   timeout: 120_000,
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:8799" },
-  webServer: {
-    command: "HEIRLINE_WEB_MODE=mock PORT=8799 ./node_modules/.bin/tsx src/main.ts",
-    url: "http://127.0.0.1:8799/",
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  projects: [
+    { name: "owner", testMatch: /owner\.spec/, use: { baseURL: "http://127.0.0.1:8799" } },
+    { name: "heir", testMatch: /heir\.spec/, use: { baseURL: "http://127.0.0.1:8798" } },
+  ],
+  webServer: [server(8799), server(8798)],
 });
