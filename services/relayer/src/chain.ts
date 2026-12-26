@@ -26,10 +26,15 @@ export class Chain {
     return { tx, sim };
   }
 
+  /** Read-only contract call (simulation, nothing is submitted or paid). */
+  async read(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<unknown> {
+    const { sim } = await this.prepare(contractId, method, args);
+    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new ChainError(`no result from ${method}`);
+    return scValToNative(sim.result.retval);
+  }
+
   async readState(vault: string): Promise<VaultState> {
-    const { sim } = await this.prepare(vault, "state", []);
-    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new ChainError("no state returned");
-    const s = scValToNative(sim.result.retval) as Record<string, unknown>;
+    const s = (await this.read(vault, "state")) as Record<string, unknown>;
     const b = (v: unknown) => (v ? new Uint8Array(v as Uint8Array) : null);
     return {
       nonce: BigInt(s.nonce as bigint),

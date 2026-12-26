@@ -3,12 +3,15 @@ import { hexToBytes } from "@noble/hashes/utils.js";
 import { Keypair } from "@stellar/stellar-sdk";
 import { Chain } from "./chain.js";
 import { JitterQueue } from "./queue.js";
+import { InviteInbox, InviteUnknown } from "./invites.js";
+import { InviteExpired, InviteUsed } from "@heirline/core";
 import { PolicyError, precheck, RateLimiter, type SubmitRequest } from "./policy.js";
 
 export interface RelayerOptions {
   chain: Chain;
   factory?: string;
   queue?: JitterQueue;
+  invites?: InviteInbox;
   limiter?: RateLimiter;
   network: string;
   now?: () => number;
@@ -39,6 +42,7 @@ export function createRelayer(o: RelayerOptions): { server: Server; tick: () => 
   const now = o.now ?? Date.now;
   const queue = o.queue ?? new JitterQueue();
   const limiter = o.limiter ?? new RateLimiter(30, 60_000);
+  const invites = o.invites ?? new InviteInbox();
   const history = new Map<string, string>(); // queue id -> tx hash or error, for /status/:id
 
   const run = async (r: SubmitRequest) => {
@@ -73,6 +77,11 @@ export function createRelayer(o: RelayerOptions): { server: Server; tick: () => 
         const id = url.pathname.slice("/status/".length);
         return send(200, { id, result: history.get(id) ?? (queue.list().some((i) => i.id === id) ? "queued" : "unknown") });
       }
+      if (url.pathname.startsWith("/invite/")) {
+        const id = url.pathname.split("/")[2];
+        if (req.method === "GET") return send(200, invites.get(id));
+        if (req.method === "DELETE") return (invites.revoke(id), send(200, { revoked: true }));
+      }
       if (req.method !== "POST") return send(404, { error: "not_found" });
       if (!limiter.allow(req.socket.remoteAddress ?? "?", now())) return send(429, { error: "rate_limited" });
       const body = (await readJson(req)) as Record<string, unknown>;
@@ -86,6 +95,18 @@ export function createRelayer(o: RelayerOptions): { server: Server; tick: () => 
           return send(202, { queued: true, id: item.id, runAt: item.runAt });
         }
         return send(200, { txHash: await o.chain.submitAction(r) });
+      }
+      if (url.pathname === "/invite") {
+        try {
+          invites.register(String(body.id), Number(body.exp), Math.floor(now() / 1000));
+        } catch (e) {
+          throw new PolicyError("bad_request", (e as Error).message);
+        }
+        return send(200, { registered: true });
+      }
+      if (/^\/invite\/[0-9a-f]{32}\/response$/.test(url.pathname)) {
+        invites.submit(url.pathname.split("/")[2], body.sealed, Math.floor(now() / 1000));
+        return send(200, { accepted: true });
       }
       if (url.pathname === "/shard") {
         if (!o.factory) throw new PolicyError("not_configured", "no factory configured");
@@ -102,6 +123,9 @@ export function createRelayer(o: RelayerOptions): { server: Server; tick: () => 
       }
       return send(404, { error: "not_found" });
     } catch (e) {
+      if (e instanceof InviteUnknown) return send(404, { error: "invite_unknown", message: e.message });
+      if (e instanceof InviteExpired) return send(410, { error: "invite_expired", message: e.message });
+      if (e instanceof InviteUsed) return send(409, { error: "invite_used", message: e.message });
       if (e instanceof PolicyError) return send(e.code === "too_large" ? 413 : 400, { error: e.code, message: e.message });
       return send(502, { error: "chain_error", message: (e as Error).message });
     }
