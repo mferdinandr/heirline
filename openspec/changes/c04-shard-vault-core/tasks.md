@@ -25,12 +25,12 @@
 
 ## 5. Testnet deploy
 
-- [ ] 5.1 Deploy to testnet with script, record contract ID in `docs/evidence.md`
-- [ ] 5.2 Run a real check_in and spend on testnet and record tx hashes
+- [x] 5.1 Deploy to testnet with script, record contract ID in `docs/evidence.md`
+- [x] 5.2 Run a real check_in and spend on testnet and record tx hashes
 
 ## 6. Regression gate
 
-- [ ] 6.1 Run `make verify-shard-vault-core` and fix until green
-- [ ] 6.2 Run `make verify` (all earlier capabilities) and confirm no earlier test changed or was skipped
-- [ ] 6.3 Confirm no frozen surface changed (ABI snapshot, golden vectors, package schema version)
-- [ ] 6.4 Update `docs/evidence.md` if this change produced on-chain results; then `openspec validate c04-shard-vault-core --strict`
+- [x] 6.1 Run `make verify-shard-vault-core` and fix until green
+- [x] 6.2 Run `make verify` (all earlier capabilities) and confirm no earlier test changed or was skipped
+- [x] 6.3 Confirm no frozen surface changed (ABI snapshot, golden vectors, package schema version)
+- [x] 6.4 Update `docs/evidence.md` if this change produced on-chain results; then `openspec validate c04-shard-vault-core --strict`
