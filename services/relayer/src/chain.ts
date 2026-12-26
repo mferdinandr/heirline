@@ -1,4 +1,4 @@
-import { Address, Contract, Keypair, nativeToScVal, rpc, scValToNative, TransactionBuilder, type xdr } from "@stellar/stellar-sdk";
+import { Address, Contract, Keypair, nativeToScVal, rpc, scValToNative, TransactionBuilder, xdr as xdrLib, type xdr } from "@stellar/stellar-sdk";
 import { callArgs } from "@heirline/core";
 import type { SubmitRequest, VaultState } from "./policy.js";
 
@@ -31,6 +31,17 @@ export class Chain {
     const { sim } = await this.prepare(contractId, method, args);
     if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new ChainError(`no result from ${method}`);
     return scValToNative(sim.result.retval);
+  }
+
+  /** Ledgers left before the contract instance expires (about 5 s per ledger). */
+  async instanceTtlLedgers(contractId: string): Promise<number> {
+    const key = xdrLib.LedgerKey.contractData(
+      new xdrLib.LedgerKeyContractData({ contract: new Address(contractId).toScAddress(), key: xdrLib.ScVal.scvLedgerKeyContractInstance(), durability: xdrLib.ContractDataDurability.persistent }),
+    );
+    const [res, latest] = await Promise.all([this.server.getLedgerEntries(key), this.server.getLatestLedger()]);
+    const live = res.entries[0]?.liveUntilLedgerSeq;
+    if (live === undefined) throw new ChainError("contract instance not found (expired or archived?)");
+    return live - latest.sequence;
   }
 
   async readState(vault: string): Promise<VaultState> {
