@@ -18,6 +18,38 @@
         {
           "name": "InvalidConfig",
           "value": 4
+        },
+        {
+          "name": "NotYetClaimable",
+          "value": 5
+        },
+        {
+          "name": "NotHeir",
+          "value": 6
+        },
+        {
+          "name": "GraceNotOver",
+          "value": 7
+        },
+        {
+          "name": "NoClaim",
+          "value": 8
+        },
+        {
+          "name": "AlreadyClaiming",
+          "value": 9
+        },
+        {
+          "name": "NotGuardian",
+          "value": 10
+        },
+        {
+          "name": "BelowThreshold",
+          "value": 11
+        },
+        {
+          "name": "DelayCapReached",
+          "value": 12
         }
       ]
     }
@@ -261,6 +293,29 @@
   },
   {
     "function_v0": {
+      "name": "refresh",
+      "inputs": [],
+      "outputs": []
+    }
+  },
+  {
+    "event_v0": {
+      "name": "ClaimOpened",
+      "prefix_topics": [
+        "claim_opened"
+      ],
+      "params": [
+        {
+          "name": "opened_at",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "function_v0": {
       "name": "check_in",
       "inputs": [
         {
@@ -321,6 +376,47 @@
   },
   {
     "event_v0": {
+      "name": "ClaimDelayed",
+      "prefix_topics": [
+        "claim_delayed"
+      ],
+      "params": [
+        {
+          "name": "delay",
+          "type": "u64",
+          "location": "data"
+        },
+        {
+          "name": "delay_used",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "name": "GuardiansSet",
+      "prefix_topics": [
+        "guardians_set"
+      ],
+      "params": [
+        {
+          "name": "guardian_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          },
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
       "name": "OwnerRotated",
       "prefix_topics": [
         "owner_rotated"
@@ -337,6 +433,58 @@
         }
       ],
       "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "name": "ClaimFinished",
+      "prefix_topics": [
+        "claim_finished"
+      ],
+      "params": [
+        {
+          "name": "new_owner_hash",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          },
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "function_v0": {
+      "name": "open_claim",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "salt",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        }
+      ],
+      "outputs": []
     }
   },
   {
@@ -366,6 +514,86 @@
         {
           "name": "grace",
           "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "delay_claim",
+      "inputs": [
+        {
+          "name": "guardian_pks",
+          "type": {
+            "vec": {
+              "element_type": {
+                "bytes_n": {
+                  "n": 1952
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "u32"
+        },
+        {
+          "name": "salt",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
+        },
+        {
+          "name": "signer_idx",
+          "type": {
+            "vec": {
+              "element_type": "u32"
+            }
+          }
+        },
+        {
+          "name": "sigs",
+          "type": {
+            "vec": {
+              "element_type": {
+                "bytes_n": {
+                  "n": 3309
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "delay",
+          "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "finish_claim",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
         }
       ],
       "outputs": []
@@ -438,6 +666,38 @@
         {
           "name": "grace",
           "type": "u64"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "name": "set_guardians",
+      "inputs": [
+        {
+          "name": "pk",
+          "type": {
+            "bytes_n": {
+              "n": 1952
+            }
+          }
+        },
+        {
+          "name": "sig",
+          "type": {
+            "bytes_n": {
+              "n": 3309
+            }
+          }
+        },
+        {
+          "name": "guardian_commit",
+          "type": {
+            "bytes_n": {
+              "n": 32
+            }
+          }
         }
       ],
       "outputs": []

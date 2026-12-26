@@ -15,6 +15,17 @@ pub const SIGNATURE_LEN: usize = 3309;
 pub const CONTEXT: &[u8] = b"heirline/v1";
 /// Digest domain for owner actions. Frozen.
 pub const OWNER_ACTION_DOMAIN: &[u8] = b"heirline/v1/owner-action";
+/// Digest domain for heir actions (claim). Frozen.
+pub const HEIR_ACTION_DOMAIN: &[u8] = b"heirline/v1/heir-action";
+/// Digest domain for guardian actions (delay). Frozen.
+pub const GUARDIAN_ACTION_DOMAIN: &[u8] = b"heirline/v1/guardian-action";
+/// Domain for the guardian-set commitment. Frozen.
+pub const GUARDIAN_COMMIT_DOMAIN: &[u8] = b"heirline/v1/guardian-commit";
+/// Total delay guardians may add to one claim: 7 days. Frozen.
+pub const MAX_DELAY: u64 = 7 * 24 * 60 * 60;
+const MAX_GUARDIANS: u32 = 16;
+/// Domain for the heir commitment: SHA-256(domain || heir public key || salt). Frozen.
+pub const HEIR_COMMIT_DOMAIN: &[u8] = b"heirline/v1/heir-commit";
 
 const DAY_LEDGERS: u32 = 17_280;
 const BUMP_THRESHOLD: u32 = 30 * DAY_LEDGERS;
@@ -29,6 +40,14 @@ pub enum Error {
     InvalidTime = 2,
     InvalidAmount = 3,
     InvalidConfig = 4,
+    NotYetClaimable = 5,
+    NotHeir = 6,
+    GraceNotOver = 7,
+    NoClaim = 8,
+    AlreadyClaiming = 9,
+    NotGuardian = 10,
+    BelowThreshold = 11,
+    DelayCapReached = 12,
 }
 
 #[contracttype]
@@ -80,14 +99,43 @@ pub struct TimingSet {
     pub grace: u64,
 }
 #[contractevent]
+pub struct ClaimOpened {
+    pub opened_at: u64,
+}
+#[contractevent]
+pub struct ClaimFinished {
+    pub new_owner_hash: BytesN<32>,
+}
+#[contractevent]
+pub struct GuardiansSet {
+    pub guardian_commit: BytesN<32>,
+}
+#[contractevent]
+pub struct ClaimDelayed {
+    pub delay: u64,
+    pub delay_used: u64,
+}
+#[contractevent]
 pub struct OwnerRotated {
     pub new_owner_hash: BytesN<32>,
 }
 
 /// `SHA-256(XDR(Vec[Bytes(domain), Bytes(network_id), Address(vault), U64(nonce), Symbol(action), Vec(args)]))`
 pub fn action_digest(env: &Env, nonce: u64, action: Symbol, args: Vec<Val>) -> BytesN<32> {
+    digest_with_domain(env, OWNER_ACTION_DOMAIN, nonce, action, args)
+}
+
+pub fn guardian_digest(env: &Env, nonce: u64, action: Symbol, args: Vec<Val>) -> BytesN<32> {
+    digest_with_domain(env, GUARDIAN_ACTION_DOMAIN, nonce, action, args)
+}
+
+pub fn heir_digest(env: &Env, nonce: u64, action: Symbol, args: Vec<Val>) -> BytesN<32> {
+    digest_with_domain(env, HEIR_ACTION_DOMAIN, nonce, action, args)
+}
+
+fn digest_with_domain(env: &Env, domain: &[u8], nonce: u64, action: Symbol, args: Vec<Val>) -> BytesN<32> {
     let mut v: Vec<Val> = Vec::new(env);
-    v.push_back(Bytes::from_slice(env, OWNER_ACTION_DOMAIN).into_val(env));
+    v.push_back(Bytes::from_slice(env, domain).into_val(env));
     v.push_back(Bytes::from(env.ledger().network_id()).into_val(env));
     v.push_back(env.current_contract_address().into_val(env));
     v.push_back(nonce.into_val(env));
@@ -137,6 +185,24 @@ fn authorize_owner(
     s.claim_opened_at = None;
     s.claimant_hash = None;
     digest
+}
+
+fn heir_commitment(env: &Env, pk: &BytesN<PUBLIC_KEY_LEN>, salt: &BytesN<32>) -> BytesN<32> {
+    let mut b = Bytes::from_slice(env, HEIR_COMMIT_DOMAIN);
+    b.append(&Bytes::from(pk.clone()));
+    b.append(&Bytes::from(salt.clone()));
+    env.crypto().sha256(&b).to_bytes()
+}
+
+/// `SHA-256(domain || pk_0 || ... || pk_n || threshold(u32 big-endian) || salt)`, keys in the committed order.
+pub fn guardian_commitment(env: &Env, pks: &Vec<BytesN<PUBLIC_KEY_LEN>>, threshold: u32, salt: &BytesN<32>) -> BytesN<32> {
+    let mut b = Bytes::from_slice(env, GUARDIAN_COMMIT_DOMAIN);
+    for k in pks.iter() {
+        b.append(&Bytes::from(k));
+    }
+    b.append(&Bytes::from_slice(env, &threshold.to_be_bytes()));
+    b.append(&Bytes::from(salt.clone()));
+    env.crypto().sha256(&b).to_bytes()
 }
 
 #[contract]
@@ -236,6 +302,122 @@ impl ShardVault {
         TimingSet { period, grace }.publish(&env);
     }
 
+    /// Heir opens a claim once `period` has elapsed since the last owner check-in.
+    /// The key must match `heir_commit`; the commitment is checked BEFORE the signature.
+    pub fn open_claim(env: Env, pk: BytesN<PUBLIC_KEY_LEN>, salt: BytesN<32>, sig: BytesN<SIGNATURE_LEN>) {
+        let mut s = load(&env);
+        if s.claim_opened_at.is_some() {
+            soroban_sdk::panic_with_error!(&env, Error::AlreadyClaiming);
+        }
+        if heir_commitment(&env, &pk, &salt) != s.heir_commit {
+            soroban_sdk::panic_with_error!(&env, Error::NotHeir);
+        }
+        let now = env.ledger().timestamp();
+        if now < s.last_seen.saturating_add(s.period) {
+            soroban_sdk::panic_with_error!(&env, Error::NotYetClaimable);
+        }
+        let digest = heir_digest(&env, s.nonce, Symbol::new(&env, "open_claim"), Vec::new(&env));
+        verify(&env, &pk, &digest, &sig);
+        s.nonce += 1;
+        s.claim_opened_at = Some(now);
+        s.claimant_hash = Some(hash_key(&env, &pk));
+        save(&env, &s);
+        ClaimOpened { opened_at: now }.publish(&env);
+    }
+
+    /// The heir who opened the claim takes over after the grace period. Funds do not move.
+    pub fn finish_claim(env: Env, pk: BytesN<PUBLIC_KEY_LEN>, sig: BytesN<SIGNATURE_LEN>) {
+        let mut s = load(&env);
+        let (opened, claimant) = match (s.claim_opened_at, s.claimant_hash.clone()) {
+            (Some(o), Some(c)) => (o, c),
+            _ => soroban_sdk::panic_with_error!(&env, Error::NoClaim),
+        };
+        if hash_key(&env, &pk) != claimant {
+            soroban_sdk::panic_with_error!(&env, Error::NotHeir);
+        }
+        let now = env.ledger().timestamp();
+        if now < opened.saturating_add(s.grace).saturating_add(s.delay_used) {
+            soroban_sdk::panic_with_error!(&env, Error::GraceNotOver);
+        }
+        let digest = heir_digest(&env, s.nonce, Symbol::new(&env, "finish_claim"), Vec::new(&env));
+        verify(&env, &pk, &digest, &sig);
+        s.nonce += 1;
+        s.owner_hash = claimant.clone();
+        s.heir_commit = BytesN::from_array(&env, &[0u8; 32]); // no preimage exists, so no further claim until set_heir
+        s.claim_opened_at = None;
+        s.claimant_hash = None;
+        s.delay_used = 0;
+        s.last_seen = now;
+        save(&env, &s);
+        ClaimFinished { new_owner_hash: claimant }.publish(&env);
+    }
+
+    pub fn set_guardians(env: Env, pk: BytesN<PUBLIC_KEY_LEN>, sig: BytesN<SIGNATURE_LEN>, guardian_commit: BytesN<32>) {
+        let mut s = load(&env);
+        let mut args: Vec<Val> = Vec::new(&env);
+        args.push_back(guardian_commit.clone().into_val(&env));
+        authorize_owner(&env, &mut s, &pk, &sig, Symbol::new(&env, "set_guardians"), args);
+        s.guardian_commit = Some(guardian_commit.clone());
+        save(&env, &s);
+        GuardiansSet { guardian_commit }.publish(&env);
+    }
+
+    /// Guardians can only DELAY an open claim (capped by MAX_DELAY in total). They reveal the committed set,
+    /// and at least `threshold` distinct guardians sign. This never touches ownership or cancels the claim.
+    pub fn delay_claim(
+        env: Env,
+        guardian_pks: Vec<BytesN<PUBLIC_KEY_LEN>>,
+        threshold: u32,
+        salt: BytesN<32>,
+        signer_idx: Vec<u32>,
+        sigs: Vec<BytesN<SIGNATURE_LEN>>,
+        delay: u64,
+    ) {
+        let mut s = load(&env);
+        if s.claim_opened_at.is_none() {
+            soroban_sdk::panic_with_error!(&env, Error::NoClaim);
+        }
+        let committed = match s.guardian_commit.clone() {
+            Some(c) => c,
+            None => soroban_sdk::panic_with_error!(&env, Error::NotGuardian),
+        };
+        let n = guardian_pks.len();
+        if n == 0 || n > MAX_GUARDIANS || guardian_commitment(&env, &guardian_pks, threshold, &salt) != committed {
+            soroban_sdk::panic_with_error!(&env, Error::NotGuardian);
+        }
+        if delay == 0 || s.delay_used.saturating_add(delay) > MAX_DELAY {
+            soroban_sdk::panic_with_error!(&env, Error::DelayCapReached);
+        }
+        if signer_idx.len() != sigs.len() {
+            soroban_sdk::panic_with_error!(&env, Error::BelowThreshold);
+        }
+        let mut args: Vec<Val> = Vec::new(&env);
+        args.push_back(delay.into_val(&env));
+        let digest = guardian_digest(&env, s.nonce, Symbol::new(&env, "delay_claim"), args);
+        let mut seen: u32 = 0;
+        let mut count: u32 = 0;
+        for (i, idx) in signer_idx.iter().enumerate() {
+            if idx >= n || seen & (1 << idx) != 0 {
+                continue; // out of range or duplicate: counted once, never verified twice
+            }
+            verify(&env, &guardian_pks.get(idx).unwrap(), &digest, &sigs.get(i as u32).unwrap());
+            seen |= 1 << idx;
+            count += 1;
+        }
+        if threshold == 0 || count < threshold {
+            soroban_sdk::panic_with_error!(&env, Error::BelowThreshold);
+        }
+        s.nonce += 1;
+        s.delay_used += delay;
+        save(&env, &s);
+        ClaimDelayed { delay, delay_used: s.delay_used }.publish(&env);
+    }
+
+    /// Anyone may call. Only extends storage life; never writes state.
+    pub fn refresh(env: Env) {
+        load(&env);
+    }
+
     /// Requires signatures from BOTH the current and the new key over the same digest.
     pub fn rotate_owner(
         env: Env,
@@ -258,3 +440,9 @@ impl ShardVault {
 
 #[cfg(test)]
 mod test;
+
+#[cfg(test)]
+mod test_claim;
+
+#[cfg(test)]
+mod test_guardians;
