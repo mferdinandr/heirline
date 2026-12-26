@@ -80,14 +80,14 @@ Never start a change before its dependencies are archived, and never archive bef
 - Never write heir identities or percentages on-chain. Never store the plan-package hash on-chain.
 - Pool testnet is XLM and EURC only. Mainnet demo = one `ShardVault` cycle, small value, no pool.
 
-## Untested assumptions (test before depending on them)
+## Spike results (c02, details in `docs/spikes/`)
 
-1. SPP can withdraw directly to a shard contract address.
-2. Our relayer can submit SPP withdrawals for users.
-3. Cost to create one shard.
-4. Claim after vault data is archived.
-5. Passkey PRF on target devices.
-6. How easily an observer can link shards.
+1. SPP withdraws directly to a shard contract address: **PASS** (tested on testnet).
+2. A separate fee payer can submit SPP withdrawals (`spp --sign-as`): **PASS**.
+3. Shard cost: creation is cheap (about 0.005 XLM) but rent is not. Instance TTL starts near 7 days; keeping a vault alive costs rent (about 11 XLM per 150 days on testnet). TTL bump is 14d threshold / 45d target. Keeper is required.
+4. ML-DSA-65 from `@noble/post-quantum` verifies on-chain: **PASS**.
+5. Claim after archival: **BLOCKED** (not observed). Fallback: mandatory keeper, restore step in the CLI.
+6. Linkability: shards created together with identical settings are easy to link; mitigations live in c09.
 
 ## Hackathon requirements
 
