@@ -50,3 +50,18 @@ Network labels: `testnet` or `mainnet`. Mark demo timers (DEMO) and mock compone
 | 2026-12-26 | testnet | c14 cli e2e claim finish (direct fee payer) | CD2O3K6EOC5M4MLXP4RHTXKGDJXUHXC7DSW4IFAEXBTM54V5XRPIC3V4 | 9d1f4fbae1447deb31d4f1543dfb0ccd14853edfeb089a4cff1675e2ce9edfee | |
 | 2026-12-26 | testnet | c14 cli e2e claim finish (direct fee payer) | CBKJD426VXR3WXOJ7KWOOR245UM5TSIJ7WUXVUADX6GA5C5DMBR5LD5T | 05e5f9e7b019b976bfefb43fb7babd4a0b390557054f681a651be92ebfb9eee2 | |
 | 2026-12-26 | testnet | c14 cli e2e spend 0.5 XLM by the heir key after takeover | CDSQCZNRFXFYDAEE53MJOA2J7HKOTLFIX4O6H3D3MQYMN24CIUDXSDB4 | c20c2d7f33bf2e79275c1d3c5aacbb377341603113941c2c2b7a7a51a1eaad65 | |
+| 2026-12-26 | testnet | c15 e2e set_heir: shard 2 heir changed alice -> carol (balance unchanged) [DEMO timers] | owner key #2 signed | ac288c648a813842f69e9b2406dc6dbdf6cf47f87544caf193f50e778d89ddbb | apps/cli changes e2e |
+| 2026-12-26 | testnet | c15 e2e set_heir: shard 0 heir changed alice -> carol (balance unchanged) [DEMO timers] | owner key #0 signed | 221440e59d1cbb8cf366777798e8671a54e4f86dd7883d71bc3cf70f2b5cfc92 | apps/cli changes e2e |
+| 2026-12-26 | testnet | c15 e2e set_heir: shard 1 heir changed alice -> carol (balance unchanged) [DEMO timers] | owner key #1 signed | b27d47aa4b2aa4e537cc68dc9c308d15cf06dd65d0f3814eeaeaa17f19d1bebd | apps/cli changes e2e |
+| 2026-12-26 | testnet | c15 e2e check-in after owner recovery from 24 words, shard 2 | | f72c8ad1d6175e00801723c8078e66a581de28b43619bde82d2c68a3b82fe78d | |
+| 2026-12-26 | testnet | c15 e2e check-in after owner recovery from 24 words, shard 1 | | 7601476faac97b6314bd44260a87b26a64648d0e7d9adcc7fc79920e4ea14614 | |
+| 2026-12-26 | testnet | c15 e2e check-in after owner recovery from 24 words, shard 0 | | 69b9c3b30964c0ee3fde9ead4eb779327c64807ae1ea82a2092941b2d97a535f | |
+| 2026-12-26 | testnet | c15 e2e check-in after owner recovery from 24 words, shard 3 | | 937ede303ed7bccba46b55525b2b277568ecc6a4718085b461a98f4be4fcd163 | |
+| 2026-12-26 | testnet | c15 e2e claim open by recovered heir device | CCMUDDFWVG4VCKRVX6OOLUTUDZIZOB6Y567JQZ67J3PTVATEFKYYQZNM | a07f9acc53dd91118c0d3637ad9a88d97ec1e3fa86db76574b80171d46d32386 | |
+| 2026-12-26 | testnet | c15 e2e claim open by recovered heir device | CBUDHLG2VG3S7BHMMKQOS5MXSCA7U22Z2VWKYOIEUFUBXQIZ25VDC2E4 | ee5bb252e2d09b46437bbba3390cf87b6355438543487ed3ab0d5134c53c66b3 | |
+| 2026-12-26 | testnet | c15 e2e claim open by recovered heir device | CDFXKY4FUC3HTWDUII2PLZSDS2KZT7ZV5ZK3M2X4ECH5NQTA72FOH5XS | 04d36bf79167dc4e7d1895514355ddbad11e39eac0a45a1abc485f47094bceb1 | |
+| 2026-12-26 | testnet | c15 e2e claim open by recovered heir device | CCL3AZHB3ECOBSIBQC7TASHI4WAFP5RE5V3TKSLLEBPTK47UMFXRGH2K | 3afcdcdf5eea21a7e7120a2745ccdf92cd4dba29adf1a25f4ec7322dc912dd7d | |
+| 2026-12-26 | testnet | c15 e2e fund via pool, shard 0 | | 57e2fbb776b30794abda63e2ecae0f0f7e8bc71ffcfad9177f578c6b7c30515a | |
+| 2026-12-26 | testnet | c15 e2e fund via pool, shard 1 | | c678ba03237f2566ad359abaceb90cdabd7e2b9218e5a5335869ce36472ca583 | |
+| 2026-12-26 | testnet | c15 e2e fund via pool, shard 2 | | f8c04fdac78bc33bc67e7f8f29c2074fddabd31aa0c1fb61f15525004fabb746 | |
+| 2026-12-26 | testnet | c15 e2e fund via pool, shard 3 | | 29c3f3457ab6a9ae4f415f3dfed33a368aea2d07e7387bdd6af2e0988028fc9c | |

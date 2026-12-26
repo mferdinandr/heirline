@@ -79,7 +79,7 @@ describe("check-in (unit)", () => {
     expect(h.sent.length).toBe(10);
     const at = h.sent.map((r) => Number(r.params.signed_at));
     expect(new Set(at).size).toBeGreaterThan(1);
-    expect(at.every((t) => t <= 1_900_000_000 && t > 1_900_000_000 - 700)).toBe(true);
+    expect(at.every((t) => t <= 1_900_000_000 - 10 && t > 1_900_000_000 - 720)).toBe(true);
     const pks = new Set(h.sent.map((r) => r.params.pk as string));
     expect(pks.size).toBe(10); // one owner key per shard
     expect(h.sent.every((r) => r.method === "check_in" && (r.params.sig as string).length === 3309 * 2)).toBe(true);

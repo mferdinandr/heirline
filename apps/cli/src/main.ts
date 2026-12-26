@@ -78,7 +78,7 @@ export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>
   const out = new Out({ json: f.json === true, labels, verbose: f.verbose === true });
   return {
     home, out, env, now: () => Math.floor(Date.now() / 1000), rng: csprng, sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    networkPassphrase: net.passphrase, networkName, relayerUrl, submitter, reader: { readState: async (v) => (await getChain()).readState(v) }, pool, fetch,
+    networkPassphrase: net.passphrase, networkName, relayerUrl, submitter, reader: { readState: async (v) => (await getChain()).readState(v), listShards: async (f, n) => (await getChain()).listShards(f, n) }, pool, fetch, factory,
   };
 }
 

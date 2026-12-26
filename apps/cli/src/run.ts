@@ -5,6 +5,9 @@ import { inspect } from "./commands/inspect.js";
 import { inviteAccept, inviteCollect, inviteCreate } from "./commands/invite.js";
 import { keysBackup, keysInit } from "./commands/keys.js";
 import { checkIn, spendOwner } from "./commands/owner.js";
+import { reassign, shardsAdd } from "./commands/changes.js";
+import { poolWithdraw } from "./commands/pool.js";
+import { recover, scan } from "./commands/recover.js";
 import { packageExport, planCreate } from "./commands/plan.js";
 import type { Ctx } from "./ctx.js";
 
@@ -14,6 +17,8 @@ export const HELP = `heirline <command>
   invite --heir alice            invite accept <link>        invite collect [--yes]
   fund [--yes] [--pool mock]     check-in      inspect [--package f]
   package export --heir alice --out f
+  heir change --from alice --to carol [--count n]     split change --from A --to B --count n     shards add --heir alice --count n
+  recover --role owner|heir --words-file f      scan [--role heir|owner] [--out f]      pool withdraw --to G... --amount 1 [--owner-wallets G..] [--acknowledge-link]
   claim open|finish --package f [--shard n]     spend --shard <C...> --token C... --to G... --amount stroops [--as heir --package f]
 flags: --home dir  --json  --verbose  --relayer url  --network testnet  --demo
 env: HEIRLINE_PASSPHRASE (required for keys), HEIRLINE_FEE_PAYER_SECRET (direct submission), HEIRLINE_READ_ACCOUNT`;
@@ -22,12 +27,17 @@ env: HEIRLINE_PASSPHRASE (required for keys), HEIRLINE_FEE_PAYER_SECRET (direct 
 export async function run(c: Ctx, p: Parsed): Promise<void> {
   const [a, b] = p.positionals;
   c.out.banner();
-  const key = ["keys", "plan", "claim", "package"].includes(a ?? "") || (a === "invite" && ["accept", "collect"].includes(b ?? "")) ? `${a} ${b}` : a;
+  const key = ["keys", "plan", "claim", "package", "heir", "split", "shards", "pool"].includes(a ?? "") || (a === "invite" && ["accept", "collect"].includes(b ?? "")) ? `${a} ${b}` : a;
   switch (key) {
     case "keys init": return keysInit(c, p);
     case "keys backup": return keysBackup(c, p);
     case "plan create": return planCreate(c, p);
     case "package export": return packageExport(c, p);
+    case "heir change": case "split change": return reassign(c, p);
+    case "shards add": return shardsAdd(c, p);
+    case "recover": return recover(c, p);
+    case "scan": return scan(c, p);
+    case "pool withdraw": return poolWithdraw(c, p);
     case "invite": return inviteCreate(c, p);
     case "invite accept": return inviteAccept(c, p);
     case "invite collect": return inviteCollect(c, p);

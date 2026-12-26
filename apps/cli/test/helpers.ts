@@ -1,6 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { StrKey } from "@stellar/stellar-sdk";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { seededRng } from "@heirline/core";
 import { MockPoolAdapter, type PoolAdapter } from "@heirline/pool-adapter";
@@ -25,14 +26,14 @@ export function fakeSubmitter(mode: "relayer" | "direct" = "relayer") {
     },
     async createShard(q) {
       created.push(q);
-      return { shard: `C${"A".repeat(54)}${created.length}`, hash: `ctx${created.length}` };
+      return { shard: StrKey.encodeContract(Buffer.alloc(32, created.length)), hash: `ctx${created.length}` };
     },
   };
   return { s, sent, created };
 }
 
 export function fakeReader(over: Partial<VaultState> = {}): Reader {
-  return { readState: async () => ({ nonce: 0n, last_seen: BigInt(NOW - 100_000), owner_hash: new Uint8Array(32), heir_commit: new Uint8Array(32), guardian_commit: null, ...over }) };
+  return { listShards: async () => [], readState: async () => ({ nonce: 0n, last_seen: BigInt(NOW - 100_000), owner_hash: new Uint8Array(32), heir_commit: new Uint8Array(32), guardian_commit: null, ...over }) };
 }
 
 export interface Harness {

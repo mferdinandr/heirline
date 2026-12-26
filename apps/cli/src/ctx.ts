@@ -16,6 +16,8 @@ export interface Submitter {
 
 export interface Reader {
   readState(vault: string): Promise<VaultState>;
+  /** Shard addresses announced by the factory (events, limited retention). */
+  listShards(factory: string, lookbackLedgers?: number): Promise<string[]>;
 }
 
 export interface Ctx {
@@ -33,6 +35,7 @@ export interface Ctx {
   /** Created lazily so commands that never touch the pool do not need it. */
   pool(): PoolAdapter;
   fetch: typeof fetch;
+  factory?: string;
 }
 
 export const planPath = (c: Ctx) => join(c.home, "plan.json");

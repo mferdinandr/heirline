@@ -4,6 +4,9 @@ import { keypair, loadRoleSeed, planPath, type Ctx } from "../ctx.js";
 import { allShards, loadPlan } from "../plan-state.js";
 import { signAndSend } from "./common.js";
 
+/** The ledger clock trails the wall clock by a few seconds; a signed_at newer than the ledger time is rejected (InvalidTime). */
+export const LEDGER_LAG_SECONDS = 10;
+
 /** `check-in`: one signed check-in per shard, each with its own slightly earlier signed_at. Never in the future. */
 export async function checkIn(c: Ctx, p: Parsed) {
   const plan = loadPlan(planPath(c));
@@ -19,9 +22,9 @@ export async function checkIn(c: Ctx, p: Parsed) {
     const tx = await signAndSend(c, {
       method: "check_in", vault: shard.address, key, windowSeconds: windowSeconds || undefined,
       params: (st) => {
-        const now = c.now();
+        const now = c.now() - LEDGER_LAG_SECONDS;
         signedAt = Math.max(jitterSignedAt(now, skew, c.rng), Number(st.last_seen) + 1);
-        if (signedAt > now) throw new CliError(`shard ${shard.ownerIndex} was checked in less than a second ago`);
+        if (signedAt > now) throw new CliError(`shard ${shard.ownerIndex} was checked in or created a few seconds ago; try again shortly`);
         return { signed_at: String(signedAt) };
       },
     }).catch((e) => {
