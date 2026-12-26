@@ -28,8 +28,8 @@ const MAX_GUARDIANS: u32 = 16;
 pub const HEIR_COMMIT_DOMAIN: &[u8] = b"heirline/v1/heir-commit";
 
 const DAY_LEDGERS: u32 = 17_280;
-const BUMP_THRESHOLD: u32 = 30 * DAY_LEDGERS;
-const BUMP_TO: u32 = 150 * DAY_LEDGERS;
+const BUMP_THRESHOLD: u32 = 14 * DAY_LEDGERS;
+const BUMP_TO: u32 = 45 * DAY_LEDGERS;
 
 /// Error codes are frozen once released. New codes are only appended.
 #[contracterror]
