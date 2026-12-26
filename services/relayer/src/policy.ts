@@ -22,6 +22,7 @@ export interface VaultState {
   period?: bigint;
   grace?: bigint;
   claim_opened_at?: bigint | null;
+  delay_used?: bigint;
 }
 
 export interface SubmitRequest {

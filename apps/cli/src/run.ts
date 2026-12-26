@@ -1,5 +1,5 @@
 import { CliError, type Parsed } from "./args.js";
-import { claimFinish, claimOpen, spendHeir } from "./commands/heir.js";
+import { claimFinish, claimOpen, heirCommitment, shardSetHeir, spendHeir } from "./commands/heir.js";
 import { fund } from "./commands/fund.js";
 import { inspect } from "./commands/inspect.js";
 import { inviteAccept, inviteCollect, inviteCreate } from "./commands/invite.js";
@@ -18,6 +18,7 @@ export const HELP = `heirline <command>
   fund [--yes] [--pool mock]     check-in      inspect [--package f]
   package export --heir alice --out f
   heir change --from alice --to carol [--count n]     split change --from A --to B --count n     shards add --heir alice --count n
+  heir commitment --index n      shard set-heir --package f --shard <C...> --commit <64 hex>
   recover --role owner|heir --words-file f      scan [--role heir|owner] [--out f]      pool withdraw --to G... --amount 1 [--owner-wallets G..] [--acknowledge-link]
   claim open|finish --package f [--shard n]     spend --shard <C...> --token C... --to G... --amount stroops [--as heir --package f]
 flags: --home dir  --json  --verbose  --relayer url  --network testnet  --demo
@@ -27,13 +28,15 @@ env: HEIRLINE_PASSPHRASE (required for keys), HEIRLINE_FEE_PAYER_SECRET (direct 
 export async function run(c: Ctx, p: Parsed): Promise<void> {
   const [a, b] = p.positionals;
   c.out.banner();
-  const key = ["keys", "plan", "claim", "package", "heir", "split", "shards", "pool"].includes(a ?? "") || (a === "invite" && ["accept", "collect"].includes(b ?? "")) ? `${a} ${b}` : a;
+  const key = ["keys", "plan", "claim", "package", "heir", "split", "shards", "shard", "pool"].includes(a ?? "") || (a === "invite" && ["accept", "collect"].includes(b ?? "")) ? `${a} ${b}` : a;
   switch (key) {
     case "keys init": return keysInit(c, p);
     case "keys backup": return keysBackup(c, p);
     case "plan create": return planCreate(c, p);
     case "package export": return packageExport(c, p);
     case "heir change": case "split change": return reassign(c, p);
+    case "heir commitment": return heirCommitment(c, p);
+    case "shard set-heir": return shardSetHeir(c, p);
     case "shards add": return shardsAdd(c, p);
     case "recover": return recover(c, p);
     case "scan": return scan(c, p);

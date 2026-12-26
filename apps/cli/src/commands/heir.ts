@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { deriveHeirSalt, parsePackage, type HeirPackageV1 } from "@heirline/core";
+import { deriveHeirSalt, heirCommit, parsePackage, type HeirPackageV1 } from "@heirline/core";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { CliError, need, str, type Parsed } from "../args.js";
 import { keypair, loadRoleSeed, type Ctx } from "../ctx.js";
@@ -55,4 +55,25 @@ export async function spendHeir(c: Ctx, p: Parsed) {
   const tx = await signAndSend(c, { method: "spend", vault: s.address, key: keypair(c, seed, "heir", s.index), params: () => ({ token: need(p.flags, "token"), to: need(p.flags, "to"), amount: need(p.flags, "amount") }) });
   c.out.line(`spent from ${s.address}. tx ${tx} (via ${c.submitter.mode})`);
   c.out.result({ ok: true, tx, via: c.submitter.mode });
+}
+
+/** `shard set-heir`: after takeover the heir key is the owner, so it may name its own heir. Needs the commitment from that person. */
+export async function shardSetHeir(c: Ctx, p: Parsed) {
+  const seed = loadRoleSeed(c, "heir");
+  const [s] = pick(load(p), p);
+  const commit = need(p.flags, "commit");
+  if (!/^[0-9a-f]{64}$/.test(commit)) throw new CliError("--commit must be 64 lowercase hex characters");
+  const tx = await signAndSend(c, { method: "set_heir", vault: s.address, key: keypair(c, seed, "heir", s.index), params: () => ({ heir_commit: commit }) });
+  c.out.line(`your heir was set on ${s.address}. tx ${tx} (via ${c.submitter.mode})`);
+  c.out.result({ ok: true, tx, via: c.submitter.mode });
+}
+
+/** `heir commitment --index n`: the commitment your own heir-to-be gives to whoever will name you. Contains no key. */
+export async function heirCommitment(c: Ctx, p: Parsed) {
+  const seed = loadRoleSeed(c, "heir");
+  const index = Number(str(p.flags, "index") ?? "0");
+  if (!Number.isInteger(index) || index < 0) throw new CliError("--index must be a whole number");
+  const hex = bytesToHex(heirCommit(keypair(c, seed, "heir", index).publicKey, deriveHeirSalt(seed, index)));
+  c.out.line(`commitment for key #${index}: ${hex}`);
+  c.out.result({ ok: true, index, commitment: hex });
 }

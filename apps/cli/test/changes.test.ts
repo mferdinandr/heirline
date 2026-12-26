@@ -196,3 +196,23 @@ describe("pool link warning (unit)", () => {
     expect(pool.withdrawals.length).toBe(1);
   });
 });
+
+describe("heir names their own heir (unit)", () => {
+  it("heir commitment matches the key and shard set-heir is signed by the heir key", async () => {
+    const h = harness({ mode: "direct", flags: ["--json"] });
+    const seed = new Uint8Array(32).fill(66);
+    const { saveSeed } = await import("../src/index.js");
+    saveSeed(join(h.ctx.home, "heir.key"), seed, PW);
+    await exec(h, "heir", "commitment", "--index", "2", "--json");
+    const j = JSON.parse(h.lines[h.lines.length - 1]);
+    expect(j.commitment).toBe(bytesToHex(heirCommit(deriveKeypair(seed, "heir", 2).publicKey, deriveHeirSalt(seed, 2))));
+    const addr = StrKey.encodeContract(Buffer.alloc(32, 9));
+    const pkg = join(h.ctx.home, "p.json");
+    writeFileSync(pkg, JSON.stringify({ version: 1, network: "x", heirId: "me", shards: [{ index: 2, address: addr, saltHex: "", commitmentHex: j.commitment }] }));
+    await expect(exec(h, "shard", "set-heir", "--package", pkg, "--commit", "zz")).rejects.toThrow(/64 lowercase hex/);
+    await exec(h, "shard", "set-heir", "--package", pkg, "--commit", "ab".repeat(32));
+    expect(h.sent[0]).toMatchObject({ method: "set_heir", vault: addr });
+    expect(h.sent[0].params.pk).toBe(bytesToHex(deriveKeypair(seed, "heir", 2).publicKey));
+    expect(h.sent[0].params.heir_commit).toBe("ab".repeat(32));
+  });
+});

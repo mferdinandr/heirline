@@ -10,7 +10,8 @@ export class MockPoolAdapter implements PoolAdapter {
   readonly notes: NoteInfo[] = [];
   readonly withdrawals: { shard: string; amount: bigint }[] = [];
 
-  constructor(private readonly fee: bigint = 1_000_000n) {}
+  /** `onWithdraw` lets a fake chain credit the shard, so demos can show balances. */
+  constructor(private readonly fee: bigint = 1_000_000n, private readonly onWithdraw?: (shard: string, amount: bigint) => void) {}
 
   private hash(): string {
     return `${MOCK_LABEL}-${String(++this.n).padStart(8, "0")}`;
@@ -32,6 +33,7 @@ export class MockPoolAdapter implements PoolAdapter {
     if (need > this.private_) throw new InsufficientPrivateBalance(need, this.private_);
     this.private_ -= need;
     this.withdrawals.push({ shard, amount });
+    this.onWithdraw?.(shard, amount);
     return { txHash: this.hash(), remaining: this.private_ };
   }
   async scan() {

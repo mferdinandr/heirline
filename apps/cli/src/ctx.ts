@@ -18,6 +18,8 @@ export interface Reader {
   readState(vault: string): Promise<VaultState>;
   /** Shard addresses announced by the factory (events, limited retention). */
   listShards(factory: string, lookbackLedgers?: number): Promise<string[]>;
+  /** Native token balance (stroops) of a contract address. Optional: used only to show an heir what they control. */
+  balanceOf?(address: string): Promise<bigint>;
 }
 
 export interface Ctx {
@@ -36,6 +38,8 @@ export interface Ctx {
   pool(): PoolAdapter;
   fetch: typeof fetch;
   factory?: string;
+  /** Token contract used by `spend` from the web pages (native XLM on testnet). */
+  nativeToken?: string;
 }
 
 export const planPath = (c: Ctx) => join(c.home, "plan.json");

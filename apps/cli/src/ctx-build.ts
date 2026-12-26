@@ -22,14 +22,16 @@ export function buildCtxFromParts(o: {
   baseLabels?: string[];
   out?: Partial<OutOptions>;
   factory?: string;
+  nativeToken?: string;
+  now?: () => number;
 }): Ctx {
   const planFile = join(o.home, "plan.json");
   const demo = o.parsed.flags.demo === true || (existsSync(planFile) && (JSON.parse(readFileSync(planFile, "utf8")) as { demo?: boolean }).demo === true);
   const labels = [...(o.baseLabels ?? [o.networkName]), ...(demo ? ["DEMO timers (short on purpose)"] : []), ...(o.pool().isMock ? ["MOCK pool (no real funds)"] : [])];
   const out = new Out({ json: o.parsed.flags.json === true, labels, verbose: o.parsed.flags.verbose === true, ...o.out });
   return {
-    home: o.home, out, env: o.env, now: () => Math.floor(Date.now() / 1000), rng: o.rng, sleep: o.sleep,
+    home: o.home, out, env: o.env, now: o.now ?? (() => Math.floor(Date.now() / 1000)), rng: o.rng, sleep: o.sleep,
     networkPassphrase: "Test SDF Network ; September 2015", networkName: o.networkName, relayerUrl: o.relayerUrl,
-    submitter: o.submitter, reader: o.reader, pool: o.pool, fetch, factory: o.factory,
+    submitter: o.submitter, reader: o.reader, pool: o.pool, fetch, factory: o.factory, nativeToken: o.nativeToken,
   };
 }

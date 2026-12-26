@@ -87,6 +87,7 @@ export class Chain {
       period: BigInt(s.period as bigint),
       grace: BigInt(s.grace as bigint),
       claim_opened_at: s.claim_opened_at == null ? null : BigInt(s.claim_opened_at as bigint),
+      delay_used: BigInt((s.delay_used as bigint) ?? 0n),
     };
   }
 

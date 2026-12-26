@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { Keypair } from "@stellar/stellar-sdk";
+import { Address, Keypair } from "@stellar/stellar-sdk";
 import { csprng } from "@heirline/core";
 import { MockPoolAdapter, SppCliAdapter, type PoolAdapter } from "@heirline/pool-adapter";
 import { Chain } from "@heirline/relayer";
@@ -11,7 +11,7 @@ import { run } from "./run.js";
 import { Out, type OutOptions } from "./out.js";
 import type { Ctx, Submitter } from "./ctx.js";
 
-const NETWORKS = JSON.parse(readFileSync(new URL("../../../config/networks.json", import.meta.url), "utf8")) as Record<string, { passphrase: string; rpcUrl: string | null; pool: { xlm: string | null }; factory?: string }>;
+const NETWORKS = JSON.parse(readFileSync(new URL("../../../config/networks.json", import.meta.url), "utf8")) as Record<string, { passphrase: string; rpcUrl: string | null; pool: { xlm: string | null }; factory?: string; nativeToken?: string }>;
 
 export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>, outExtra: Partial<OutOptions> = {}): Ctx {
   const f = parsed.flags;
@@ -78,7 +78,7 @@ export function buildCtx(parsed: Parsed, env: Record<string, string | undefined>
   const out = new Out({ json: f.json === true, labels, verbose: f.verbose === true, ...outExtra });
   return {
     home, out, env, now: () => Math.floor(Date.now() / 1000), rng: csprng, sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    networkPassphrase: net.passphrase, networkName, relayerUrl, submitter, reader: { readState: async (v) => (await getChain()).readState(v), listShards: async (f, n) => (await getChain()).listShards(f, n) }, pool, fetch, factory,
+    networkPassphrase: net.passphrase, networkName, relayerUrl, submitter, reader: { readState: async (v) => (await getChain()).readState(v), listShards: async (f, n) => (await getChain()).listShards(f, n), balanceOf: async (a) => (net.nativeToken ? ((await (await getChain()).read(net.nativeToken, "balance", [new Address(a).toScVal()])) as bigint) : 0n) }, pool, fetch, factory, nativeToken: net.nativeToken,
   };
 }
 
