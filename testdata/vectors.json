@@ -1,0 +1,11 @@
+{
+  "seedHex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "words": "absurd avoid scissors anxiety gather lottery category door army half long cage bachelor another expect people blade school educate curtain scrub monitor lady beyond",
+  "ownerPublicKeySha256": "a1dffa54b84ff92206178f725ee79f5fff6e22d1ba538370b4be2bdc38186205",
+  "heirPublicKeySha256": "e81058d3503efc9c0b7382cb42efb165e1088ab0aae0480ff2cdf045ce0d97fc",
+  "saltHex": "0707070707070707070707070707070707070707070707070707070707070707",
+  "heirCommitHex": "871659bfa1b309f30a50354c7da67ec2a6dc472b684ff8c0ca1dab39b4d46c6b",
+  "vault": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "checkInDigestHex": "5a60ad86febc114fda2a81a9f4bb003948442095d1cccb66077559af66173bde"
+}
