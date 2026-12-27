@@ -49,6 +49,14 @@
   </div>
 </section>
 
+<section id="wallet">
+  <h2>Wallet (Privy, experimental)</h2>
+  <p id="wallet-state">Checking...</p>
+  <div id="wallet-root"></div>
+  <p>The Privy wallet is a Stellar account for the owner, kept apart from the ML-DSA shard keys, which never leave this computer.
+  Pool deposits are still signed by the `spp` account set up for this app: signing them with the Privy wallet is <strong>not done yet</strong>.</p>
+</section>
+
 <section id="wizard" hidden>
   <h2>2. Plan</h2>
   <label>Total (XLM) <input id="total" value="100"></label>
@@ -107,6 +115,7 @@
 </section>
 
 <script src="/passkey.js"></script>
+<script type="module" src="/wallet.js"></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

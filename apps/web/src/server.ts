@@ -27,6 +27,8 @@ export interface WebOptions {
   extraStatus?: () => Record<string, unknown>;
   /** Mock only: move the fake clock so demo timers can be walked through. */
   advanceClock?: (seconds: number) => void;
+  /** Public Privy App ID for the optional wallet connect on the owner page. Never an app secret. */
+  privyAppId?: string;
   /** Price sources for the notary report. Empty means valuation is reported as unavailable. */
   feeds?: () => PriceFeed[];
 }
@@ -137,9 +139,10 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return page("index.html");
       if (req.method === "GET" && url.pathname === "/heir") return page("heir.html");
       if (req.method === "GET" && url.pathname === "/notary") return page("notary.html");
-      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js" || url.pathname === "/passkey.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
+      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js" || url.pathname === "/passkey.js" || url.pathname === "/wallet.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
       if (req.headers["x-heirline-token"] !== token) return send(403, { error: "missing or wrong token" });
 
+      if (req.method === "GET" && url.pathname === "/api/config") return send(200, { privyAppId: o.privyAppId ?? null });
       if (req.method === "GET" && url.pathname === "/api/status") {
         const c = o.baseCtx(env());
         const hasKey = existsSync(join(c.home, "owner.key"));

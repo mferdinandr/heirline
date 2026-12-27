@@ -12,6 +12,7 @@ const status = async (page: import("@playwright/test").Page) =>
 
 test("owner can plan, invite, fund and check in, with honest labels", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#wallet-state")).toContainText("Not configured (belum selesai)");
   // limits and mode labels are always visible
   await expect(page.locator("#limits")).toContainText("unaudited");
   await expect(page.locator("#labels")).toContainText("MOCK");
