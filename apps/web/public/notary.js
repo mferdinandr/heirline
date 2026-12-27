@@ -29,7 +29,7 @@ $("verify-btn").onclick = async () => {
     const val = report.valuation;
     $("value").textContent = val.price === null ? `No value shown: ${val.note ?? "no usable price"}.` : `Total ${report.totalXlm.toFixed(7)} XLM is about ${val.value.toFixed(2)} ${val.quote} at ${val.price.toFixed(4)} per XLM (median of ${val.used.length + val.excluded.filter((e) => e.reason === "outlier").length} fresh feeds).`;
     $("feeds").replaceChildren(...[
-      ...val.used.map((u) => `used: ${u.name} ${u.price}`),
+      ...val.used.map((u) => `${val.price === null ? "read" : "used"}: ${u.name} ${u.price}`),
       ...val.excluded.map((e) => `excluded (${e.reason}): ${e.name}${e.price !== undefined ? ` ${e.price}` : ""}: ${e.detail}`),
     ].map((t) => Object.assign(document.createElement("li"), { textContent: t })));
   } catch (e) { $("msg").textContent = e.message; }

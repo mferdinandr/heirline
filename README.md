@@ -31,8 +31,8 @@ Heirline is a complement to an estate plan. It is not a legal will and not legal
 | Key derivation, ML-DSA signing, commitments, plan package | Done |
 | Pool entry through Stellar Private Payments | Done on testnet only (the pool is testnet-only and unaudited) |
 | Relayer, keeper, CLI (owner, heir, recovery, plan changes) | Done, exercised on testnet |
-| Web UI: owner, heir and notary pages (plain HTML) | Done. Tested against a **MOCK** chain; real flows are proven by the CLI and the demo |
-| Notary price valuation | Logic done and tested with fake feeds. The live oracle reader (`Sep40Feed`) is **not finished** and not checked against a live oracle |
+| Web UI: owner, heir and notary pages (plain HTML) | Done. Fast tests use a **MOCK** chain; `make web-testnet` drives the same pages on real testnet (passed, about 8 minutes) |
+| Notary price valuation | Median logic tested. Live Reflector CEX/DEX oracle read on testnet works. Only one XLM oracle was found on testnet, so a median of 2 needs a second source; the page then shows the reading but **no value** |
 | Passkey unlock | **Experimental**, virtual authenticator tested only, no real devices |
 | `make demo` (nine scenarios on testnet, DEMO timers) | Passes, rows in `docs/evidence.md` |
 | `make demo-offline` (same nine on a **MOCK** chain and pool) | Passes. MOCK does not verify signatures |
@@ -63,6 +63,7 @@ More:
 
 ```bash
 make verify       # every capability's tests (unit, contracts, UI with Playwright)
+make web-testnet  # the owner, heir and notary pages on real testnet (about 8 minutes, funded aliases)
 make demo         # the nine scenarios on Stellar testnet with the real pool (about 10 minutes, needs stellar + spp CLIs and funded aliases, see apps/demo/README.md)
 HEIRLINE_WEB_MODE=mock pnpm --filter @heirline/web start   # owner, heir and notary pages on a MOCK chain
 apps/cli/bin/heirline help
