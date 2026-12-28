@@ -13,3 +13,4 @@ test_snapshots/
 test-results/
 playwright-report/
 apps/ui/dist
+.run/

@@ -18,14 +18,14 @@ export default function StellarWallet({ stateId }: { stateId?: string }) {
   };
   return (
     <Stack gap="xs">
-      <Text id={stateId ? `${stateId}-stellar` : undefined} c="ink.6">{address ? "Stellar wallet connected (testnet)." : "Use a Stellar wallet you already have: Freighter, xBull, LOBSTR, MetaMask, Albedo, WalletConnect and more."}</Text>
+      <Text id={stateId ? `${stateId}-stellar` : undefined} c="ink.6">{address ? "Stellar wallet connected (testnet)." : "Freighter, xBull, LOBSTR, MetaMask and more."}</Text>
       {address && <Code block>{address}</Code>}
       <Group>
         <Button leftSection={<IconPlugConnected size={18} />} onClick={connect}>{address ? "Switch wallet" : "Connect a Stellar wallet"}</Button>
         {address && <Button variant="default" onClick={async () => { const { StellarWalletsKit } = await import("@creit.tech/stellar-wallets-kit"); await StellarWalletsKit.disconnect(); setAddress(null); }}>Disconnect</Button>}
       </Group>
       {msg && <Text c="red.8" fz="sm">{msg}</Text>}
-      <Text fz="sm" c="ink.5">Heirline only reads your public address. It does not sign anything with this wallet yet.</Text>
+      <Text fz="sm" c="ink.5">Only your public address is read.</Text>
     </Stack>
   );
 }

@@ -60,6 +60,15 @@ pnpm install      # Node >= 22.12, pnpm
 make demo-offline # one command: all nine scenarios on a local MOCK chain, no keys, a few seconds
 ```
 
+Run the web app:
+
+```bash
+./run.sh start        # real Stellar testnet, http://localhost:8788
+./run.sh start mock   # fake chain, no keys
+./run.sh status
+./run.sh stop
+```
+
 More:
 
 ```bash

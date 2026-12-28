@@ -55,11 +55,12 @@ export default function Heir() {
   const mono = { fontFamily: "ui-monospace, Menlo, monospace", fontSize: ".8rem", wordBreak: "break-all" as const };
 
   return (
-    <AppPage labels={labels} title="Someone has left something for you" lead="You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly if you prefer.">
+    <AppPage labels={labels} title="Someone has left something for you" lead="No wallet or XLM needed to claim.">
       <Stepper active={stepNo} size="sm" allowNextStepsSelect={false} styles={{ steps: { flexWrap: "wrap", rowGap: 8 } }}>
         <Stepper.Step label="Open" /><Stepper.Step label="Invite" /><Stepper.Step label="Back up" /><Stepper.Step label="Claim" /><Stepper.Step label="Use" />
       </Stepper>
       <Limits items={[
+        "You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly.",
         "You can only claim after the owner stops checking in for the full waiting period, and only after a further grace period. The owner can cancel the claim by checking in at any time before it ends.",
         "Your 24 recovery words are the only way back to your inheritance if this device is lost. We cannot recover them for you.",
         "The private pool used to fund shards is testnet-only and unaudited. Only the vault signatures (ML-DSA) are quantum-resistant.",

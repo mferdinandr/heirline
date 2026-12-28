@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Alert, Box, Group, Paper, Stack, Text, ThemeIcon } from "@mantine/core";
+import { Accordion, Alert, Box, Group, Paper, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
 import { SERIF } from "./theme";
 
@@ -24,11 +24,17 @@ export function Card({ id, icon, title, hint, children, accent }: { id?: string;
   );
 }
 
-/** The "good to know first" box. Honest limits stay on screen, not hidden in a footer. */
+/** Honest limits: one line always visible, the full list one tap away. */
 export function Limits({ items }: { items: string[] }) {
   return (
-    <Alert id="limits" icon={<IconInfoCircle />} color="lantern" variant="light" radius="xl" title="Good to know first" styles={{ title: { fontFamily: SERIF, fontSize: "1.1rem" } }}>
-      <ul style={{ margin: 0, paddingLeft: "1.1rem", lineHeight: 1.6 }}>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+    <Alert id="limits" icon={<IconInfoCircle />} color="lantern" variant="light" radius="xl" p="sm">
+      <Text fz="sm" fw={600}>Unaudited testnet prototype. Not a legal will.</Text>
+      <Accordion variant="unstyled" chevronPosition="left">
+        <Accordion.Item value="more">
+          <Accordion.Control p={0} fz="sm">Good to know first</Accordion.Control>
+          <Accordion.Panel><ul style={{ margin: 0, paddingLeft: "1.1rem", lineHeight: 1.5, fontSize: ".9rem" }}>{items.map((t) => <li key={t}>{t}</li>)}</ul></Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
     </Alert>
   );
 }

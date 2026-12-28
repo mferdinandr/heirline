@@ -61,7 +61,7 @@ export default function Owner() {
   const mono = { fontFamily: "ui-monospace, Menlo, monospace", fontSize: ".8rem", wordBreak: "break-all" as const };
 
   return (
-    <AppPage labels={labels} title="Leave your crypto to the people you trust" lead="Set it up once, then press “I am still here” now and then. If you stop, the people you chose can take over after a waiting period. This is a hackathon prototype.">
+    <AppPage labels={labels} title="Leave your crypto to the people you trust" lead="Plan once, then check in now and then.">
       <Stepper active={stepNo} size="sm" allowNextStepsSelect={false} styles={{ steps: { flexWrap: "wrap", rowGap: 8 } }}>
         <Stepper.Step label="Open" /><Stepper.Step label="Plan" /><Stepper.Step label="Invite" /><Stepper.Step label="Fund" /><Stepper.Step label="Check in" />
       </Stepper>

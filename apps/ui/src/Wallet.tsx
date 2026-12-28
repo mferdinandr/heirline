@@ -17,7 +17,7 @@ export function WalletPanel({ stateId }: { stateId?: string }) {
   return (
     <div>
       <Suspense fallback={<Text>Loading...</Text>}><StellarWallet stateId={stateId} /></Suspense>
-      <Text fw={700} mt="md" mb={4}>Or sign in with email, Google or a wallet through Privy</Text>
+      <Text fw={700} mt="md" mb={4}>Or sign in with Privy</Text>
       {appId ? (
         <Suspense fallback={<Text id={stateId}>Loading Privy...</Text>}>
           <PrivyWallet appId={appId} stateId={stateId} />
@@ -25,10 +25,7 @@ export function WalletPanel({ stateId }: { stateId?: string }) {
       ) : (
         <Text id={stateId} c="ink.6">{NOT_CONFIGURED}</Text>
       )}
-      <Text fz="sm" c="ink.5" mt="sm">
-        A Privy wallet is a Stellar account for the owner, kept apart from the ML-DSA vault keys, which never leave this computer.
-        Pool deposits are still signed by the <code>spp</code> account set up for this app: signing them with the Privy wallet is <strong>not done yet</strong>.
-      </Text>
+      <Text fz="sm" c="ink.5" mt="sm">Pool deposits are still signed by the <code>spp</code> account. Signing them with a connected wallet is <strong>not done yet</strong>.</Text>
     </div>
   );
 }

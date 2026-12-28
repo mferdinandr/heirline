@@ -36,7 +36,7 @@ export default function Notary() {
   const mono = { fontFamily: "ui-monospace, Menlo, monospace", fontSize: ".8rem", wordBreak: "break-all" as const };
 
   return (
-    <AppPage labels={labels} title="Check that a plan is real" lead="Read-only. This page checks that a plan matches the chain and describes what it holds. It never asks for a key and cannot move funds.">
+    <AppPage labels={labels} title="Check that a plan is real" lead="Read-only. Never asks for a key.">
       <Limits items={[
         "A match means each shard on the chain holds the commitment the plan lists. It does not prove who the heirs are.",
         "Value is the median of the price sources listed in the report. A price is for information only and never moves funds.",
