@@ -10,7 +10,7 @@ const PASS = "testnet ui passphrase";
 const SLOW = { timeout: 240_000 };
 
 test("owner, heir and notary pages on real testnet", async ({ page, request, baseURL }) => {
-  const html = await (await request.get(baseURL! + "/")).text();
+  const html = await (await request.get(baseURL! + "/app")).text();
   const headers = { "x-heirline-token": /data-token="([0-9a-f]{32})"/.exec(html)![1] };
   const post = async (path: string, data: unknown) => (await request.post(baseURL! + path, { headers, data })).json();
   const cmd = async (...argv: string[]) => {
@@ -26,7 +26,7 @@ test("owner, heir and notary pages on real testnet", async ({ page, request, bas
   const dest = execFileSync("stellar", ["keys", "address", "heirline-dev"], { encoding: "utf8" }).trim();
 
   // labels say testnet, never MOCK
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator("#labels")).toContainText("testnet");
   await expect(page.locator("#labels")).not.toContainText("MOCK");
 

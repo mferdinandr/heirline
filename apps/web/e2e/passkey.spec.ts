@@ -21,7 +21,7 @@ test.setTimeout(45_000);
 
 test("no passkey option is shown when PRF is unavailable", async ({ page }) => {
   await page.addInitScript(() => { (PublicKeyCredential as any).getClientCapabilities = async () => ({}); });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator("#unlock")).toBeVisible();
   await page.waitForTimeout(500); // give feature detection time to (not) show anything
   await expect(page.locator("#passkey")).toBeHidden();
@@ -29,7 +29,7 @@ test("no passkey option is shown when PRF is unavailable", async ({ page }) => {
 
 test("passkey unlocks the key store and the passphrase path still works", async ({ page, request, baseURL }) => {
   await virtualAuthenticator(page, true);
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator("#passkey")).toBeVisible();
   await expect(page.locator("#passkey")).toContainText("experimental");
 
@@ -64,7 +64,7 @@ test("passkey unlocks the key store and the passphrase path still works", async 
 
 test("a failed passkey falls back to the passphrase", async ({ page }) => {
   await virtualAuthenticator(page, true);
-  await page.goto("/");
+  await page.goto("/app");
   await createKey(page);
   await page.fill("#pass", PASS);
   await page.click("#passkey-enable-btn");

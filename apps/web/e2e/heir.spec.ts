@@ -8,7 +8,7 @@ const PASS = "heir test passphrase";
 
 /** Owner-side calls go through the same local API the owner page uses. */
 async function ownerApi(request: APIRequestContext, base: string) {
-  const html = await (await request.get(base + "/")).text();
+  const html = await (await request.get(base + "/app")).text();
   const token = /data-token="([0-9a-f]{32})"/.exec(html)![1];
   const headers = { "x-heirline-token": token };
   const post = async (path: string, data: unknown) => (await request.post(base + path, { headers, data })).json();

@@ -42,7 +42,7 @@ describe("local companion api (unit, mock backend)", () => {
   });
   it("serves the page with the token and refuses a foreign Host header", async () => {
     const { base } = await start();
-    const html = await (await fetch(base + "/")).text();
+    const html = await (await fetch(base + "/app")).text();
     expect(html).toMatch(/data-token="[0-9a-f]{32}"/);
     const status = await new Promise<number>((resolve, reject) => {
       const u = new URL(base);
@@ -78,5 +78,16 @@ describe("wallet connect (unit)", () => {
     expect(js).not.toMatch(/app[_-]?secret/i);
     expect(html).toContain("not done yet");
     expect(lintCopy(js + html)).toEqual([]);
+  });
+});
+
+describe("landing page (unit)", () => {
+  it("is honest, accessible and free of banned claims", async () => {
+    const { readFileSync } = await import("node:fs");
+    const html = readFileSync("public/landing.html", "utf8") + readFileSync("public/landing.js", "utf8");
+    for (const must of ["unaudited", "not a legal will", "Not done yet", "Works on Stellar testnet", "MOCK", "prefers-reduced-motion"].slice(0, 5)) expect(html, must).toContain(must);
+    expect(readFileSync("public/landing.css", "utf8")).toContain("prefers-reduced-motion");
+    expect(html).toContain('type="range"');
+    expect(lintCopy(html)).toEqual([]);
   });
 });

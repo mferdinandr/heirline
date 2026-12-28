@@ -31,7 +31,7 @@ Heirline is a complement to an estate plan. It is not a legal will and not legal
 | Key derivation, ML-DSA signing, commitments, plan package | Done |
 | Pool entry through Stellar Private Payments | Done on testnet only (the pool is testnet-only and unaudited) |
 | Relayer, keeper, CLI (owner, heir, recovery, plan changes) | Done, exercised on testnet |
-| Web UI: owner, heir and notary pages (plain HTML) | Done. Fast tests use a **MOCK** chain; `make web-testnet` drives the same pages on real testnet (passed, about 8 minutes) |
+| Web UI: landing page plus owner, heir and notary pages (plain HTML, calm palette, logo) | Done. Fast tests use a **MOCK** chain; `make web-testnet` drives the same pages on real testnet (passed, about 8 minutes) |
 | Notary price valuation | Median logic tested. Live Reflector CEX/DEX oracle read on testnet works. Only one XLM oracle was found on testnet, so a median of 2 needs a second source; the page then shows the reading but **no value** |
 | Wallet connect with Privy (owner page) | **Experimental.** Needs `make wallet-build` and a public `HEIRLINE_PRIVY_APP_ID` (in the gitignored `apps/web/.env.local`). The sign-in window opens with our app ID; completing a sign-in and creating a Stellar wallet is **not tested** (needs an email code). Signing pool deposits with it is **not done**; they still use the `spp` account |
 | Passkey unlock | **Experimental**, virtual authenticator tested only, no real devices |
@@ -66,7 +66,7 @@ More:
 make verify       # every capability's tests (unit, contracts, UI with Playwright)
 make web-testnet  # the owner, heir and notary pages on real testnet (about 8 minutes, funded aliases)
 make demo         # the nine scenarios on Stellar testnet with the real pool (about 10 minutes, needs stellar + spp CLIs and funded aliases, see apps/demo/README.md)
-HEIRLINE_WEB_MODE=mock pnpm --filter @heirline/web start   # owner, heir and notary pages on a MOCK chain
+HEIRLINE_WEB_MODE=mock pnpm --filter @heirline/web start   # landing page at /, then /app (owner), /heir, /notary on a MOCK chain (drop the variable for real testnet)
 apps/cli/bin/heirline help
 ```
 

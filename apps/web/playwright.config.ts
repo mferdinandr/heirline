@@ -22,7 +22,7 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   projects: [
-    { name: "owner", testMatch: /owner\.spec/, use: { baseURL: "http://127.0.0.1:8799" } },
+    { name: "owner", testMatch: /(owner|landing)\.spec/, use: { baseURL: "http://127.0.0.1:8799" } },
     { name: "heir", testMatch: /heir\.spec/, use: { baseURL: "http://127.0.0.1:8798" } },
     { name: "notary", testMatch: /notary\.spec/, use: { baseURL: "http://127.0.0.1:8797" } },
     // passkeys cannot be scoped to an IP address, so this project opens the page as localhost

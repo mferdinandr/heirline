@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 const PASS = "notary test passphrase";
 
 test("notary verifies a plan view, flags a changed commitment, and exports a report", async ({ page, request, baseURL }) => {
-  const html = await (await request.get(baseURL! + "/")).text();
+  const html = await (await request.get(baseURL! + "/app")).text();
   const headers = { "x-heirline-token": /data-token="([0-9a-f]{32})"/.exec(html)![1] };
   const post = async (path: string, data: unknown) => (await request.post(baseURL! + path, { headers, data })).json();
   const cmd = async (...argv: string[]) => {
