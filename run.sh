@@ -27,6 +27,10 @@ stop() {
 start() {
   if running; then echo "already running: http://localhost:$PORT"; return; fi
   command -v pnpm >/dev/null || { echo "pnpm not found. Install Node >= 22.12 and pnpm first."; exit 1; }
+  node -e 'process.exit(+process.versions.node.split(".")[0] >= 22 ? 0 : 1)' 2>/dev/null || {
+    echo "node does not run or is older than 22. If you saw 'libsimdjson' errors, fix Homebrew node with: brew reinstall simdjson node"
+    exit 1
+  }
   [[ -d node_modules ]] || pnpm install
   echo "building the web app..."
   make --no-print-directory ui-build
