@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heirline - heir</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 0 1rem 4rem; line-height: 1.4; }
-  #labels { position: sticky; top: 0; background: #fff3cd; border-bottom: 2px solid #b58900; padding: .4rem .6rem; font-weight: bold; }
-  section { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: .5rem; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { border: 1px solid #ccc; padding: .25rem .4rem; text-align: left; font-size: .9rem; }
-  pre { background: #f4f4f4; padding: .5rem; overflow-x: auto; white-space: pre-wrap; }
-  label { display: block; margin: .3rem 0; }
-  button:disabled { opacity: .5; }
-  .warn { color: #8a1c1c; }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body data-token="__TOKEN__">
 <div id="labels" role="status">loading...</div>
-<h1>Heirline: heir</h1>
-<p>You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly if you prefer.</p>
+<header class="top">
+  <div class="brand">Heirline</div>
+  <h1>Someone has left something for you</h1>
+  <p class="lead">You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly if you prefer.</p>
+  <ol id="steps">
+    <li data-for="unlock">Open</li><li data-for="accept">Invite</li><li data-for="backup">Back up</li><li data-for="shards">Claim</li><li data-for="use">Use</li>
+  </ol>
+</header>
+<main>
 
 <section id="limits">
-  <h2>Limits you should know</h2>
+  <h2>Good to know first</h2>
   <ul>
     <li>You can only claim after the owner stops checking in for the full waiting period, and only after a further grace period. The owner can cancel the claim by checking in at any time before it ends.</li>
     <li>Your 24 recovery words are the only way back to your inheritance if this device is lost. We cannot recover them for you.</li>
@@ -33,22 +30,22 @@
 </section>
 
 <section id="unlock">
-  <h2>1. Unlock</h2>
+  <h2>1. Open your account</h2>
   <p>This page talks to a small program on your own computer. Your key file stays on disk, encrypted; the passphrase is kept in memory only.</p>
-  <label>Passphrase (8+ characters) <input id="pass" type="password" autocomplete="off"></label>
+  <label>Your passphrase (at least 8 characters) <input id="pass" type="password" autocomplete="off"></label>
   <button id="unlock-btn">Unlock</button>
   <span id="unlock-msg"></span>
   <div id="passkey" hidden>
     <p><strong>Passkey unlock (experimental).</strong> Optional shortcut for this browser only. Your passphrase and 24 words stay the way to recover.</p>
     <button id="passkey-enable-btn">Enable passkey</button>
     <button id="passkey-unlock-btn" hidden>Unlock with passkey</button>
-    <button id="passkey-disable-btn" hidden>Remove passkey</button>
+    <button id="passkey-disable-btn" class="quiet" hidden>Remove passkey</button>
     <span id="passkey-msg"></span>
   </div>
 </section>
 
 <section id="accept" hidden>
-  <h2>2. Accept your invite</h2>
+  <h2>2. Accept your invitation</h2>
   <p>Paste the invite link you received. This creates your keys on this device and sends the owner only commitments, never keys.</p>
   <label>Invite link <input id="link" size="60"></label>
   <button id="accept-btn">Accept invite</button>
@@ -56,7 +53,7 @@
 </section>
 
 <section id="backup" hidden>
-  <h2>3. Back up your recovery words</h2>
+  <h2>3. Write down your recovery words</h2>
   <p class="warn">Anyone with these words controls your inheritance. Write them on paper, offline.</p>
   <p id="backup-state">Backup not confirmed yet.</p>
   <button id="show-words-btn">Show my 24 recovery words</button>
@@ -67,7 +64,7 @@
 </section>
 
 <section id="shards" hidden>
-  <h2>4. My shards</h2>
+  <h2>4. Your inheritance</h2>
   <p>Only shards made for you are listed. If the owner gave you a package file, paste it below, or let the app search the chain with your key.</p>
   <button id="find-btn">Find my shards on chain</button>
   <label>Or paste the package file <textarea id="pkg-text" rows="3" cols="60"></textarea></label>
@@ -78,7 +75,7 @@
 </section>
 
 <section id="use" hidden>
-  <h2>5. Shards you control</h2>
+  <h2>5. What you now control</h2>
   <p>Once control has moved to your key you can spend from a shard, or keep it and name your own heir.</p>
   <label>Shard <select id="use-shard"></select></label>
   <label>Send to address <input id="to" size="56"></label>
@@ -89,7 +86,9 @@
   <pre id="use-out"></pre>
 </section>
 
+<script src="/steps.js"></script>
 <script src="/passkey.js"></script>
 <script type="module" src="/heir.js"></script>
+</main>
 </body>
 </html>

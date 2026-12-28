@@ -12,3 +12,4 @@ dist/
 test_snapshots/
 test-results/
 playwright-report/
+apps/web/public/wallet-bundle.js

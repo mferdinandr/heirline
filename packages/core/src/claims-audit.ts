@@ -10,7 +10,7 @@ export function auditTargets(root: string): string[] {
       if (name === "node_modules" || name.startsWith(".")) continue;
       const p = join(dir, name);
       if (statSync(p).isDirectory()) walk(p, ok);
-      else if (ok(p)) out.push(p);
+      else if (ok(p) && !p.endsWith("wallet-bundle.js")) out.push(p); // generated third-party bundle
     }
   };
   walk(join(root, "docs"), (f) => f.endsWith(".md"));

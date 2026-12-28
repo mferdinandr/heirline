@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heirline - owner</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 0 1rem 4rem; line-height: 1.4; }
-  #labels { position: sticky; top: 0; background: #fff3cd; border-bottom: 2px solid #b58900; padding: .4rem .6rem; font-weight: bold; }
-  section { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: .5rem; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { border: 1px solid #ccc; padding: .25rem .4rem; text-align: left; font-size: .9rem; }
-  pre { background: #f4f4f4; padding: .5rem; overflow-x: auto; white-space: pre-wrap; }
-  label { display: block; margin: .3rem 0; }
-  button:disabled { opacity: .5; }
-  .warn { color: #8a1c1c; }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body data-token="__TOKEN__">
 <div id="labels" role="status">loading...</div>
-<h1>Heirline: owner</h1>
-<p>Private, quantum-resistant inheritance on Stellar. Hackathon prototype.</p>
+<header class="top">
+  <div class="brand">Heirline</div>
+  <h1>Leave your crypto to the people you trust</h1>
+  <p class="lead">Set it up once, then press "I am still here" now and then. If you stop, the people you chose can take over after a waiting period. This is a hackathon prototype.</p>
+  <ol id="steps">
+    <li data-for="unlock">Open</li><li data-for="wizard">Plan</li><li data-for="invites">Invite</li><li data-for="fund">Fund</li><li data-for="dash">Check in</li>
+  </ol>
+</header>
+<main>
 
 <section id="limits">
-  <h2>Limits you should know</h2>
+  <h2>Good to know first</h2>
   <ul>
     <li>The private pool (Stellar Private Payments, by Nethermind) is testnet-only and unaudited. It uses Groth16 proofs, which are not post-quantum.</li>
     <li>Only the vault signatures (ML-DSA) are quantum-resistant. Long-term funds live in the vault, never in the pool.</li>
@@ -34,23 +31,23 @@
 </section>
 
 <section id="unlock">
-  <h2>1. Unlock</h2>
-  <p>This page talks to a small program running on your own computer. Your key file stays on disk, encrypted; the passphrase is kept in memory only.</p>
-  <label>Passphrase (8+ characters) <input id="pass" type="password" autocomplete="off"></label>
+  <h2>1. Open your account</h2>
+  <p>This page talks to a small program on your own computer. Your key file stays on your disk, encrypted, and the passphrase is only kept in memory.</p>
+  <label>Your passphrase (at least 8 characters) <input id="pass" type="password" autocomplete="off"></label>
   <button id="unlock-btn">Unlock</button>
-  <button id="init-btn" hidden>Create a new owner key</button>
+  <button id="init-btn" class="quiet" hidden>Create a new owner key</button>
   <span id="unlock-msg"></span>
   <div id="passkey" hidden>
     <p><strong>Passkey unlock (experimental).</strong> Optional shortcut for this browser only. Your passphrase and 24 words stay the way to recover.</p>
     <button id="passkey-enable-btn">Enable passkey</button>
     <button id="passkey-unlock-btn" hidden>Unlock with passkey</button>
-    <button id="passkey-disable-btn" hidden>Remove passkey</button>
+    <button id="passkey-disable-btn" class="quiet" hidden>Remove passkey</button>
     <span id="passkey-msg"></span>
   </div>
 </section>
 
 <section id="wallet">
-  <h2>Wallet (Privy, experimental)</h2>
+  <h2>Connect a wallet (experimental)</h2>
   <p id="wallet-state">Checking...</p>
   <div id="wallet-root"></div>
   <p>The Privy wallet is a Stellar account for the owner, kept apart from the ML-DSA shard keys, which never leave this computer.
@@ -58,10 +55,10 @@
 </section>
 
 <section id="wizard" hidden>
-  <h2>2. Plan</h2>
-  <label>Total (XLM) <input id="total" value="100"></label>
-  <label>Heirs (name:percent, comma separated) <input id="heirs" value="alice:60,bob:40"></label>
-  <label>Shard sizes in XLM (optional, comma separated) <input id="denoms" placeholder="10"></label>
+  <h2>2. Who gets what</h2>
+  <label>Total to leave (XLM) <input id="total" value="100"></label>
+  <label>Heirs and shares (name:percent, separated by commas) <input id="heirs" value="alice:60,bob:40"></label>
+  <label>Size of each vault in XLM (optional) <input id="denoms" placeholder="10"></label>
   <label><input type="checkbox" id="demo"> Use short DEMO timers (60 s check-in, 40 s grace)</label>
   <button id="preview-btn">Preview cost and privacy score</button>
   <pre id="preview-out">Nothing sent yet.</pre>
@@ -70,7 +67,7 @@
 </section>
 
 <section id="invites" hidden>
-  <h2>3. Invite heirs</h2>
+  <h2>3. Invite your heirs</h2>
   <div id="invite-list"></div>
   <pre id="invite-out"></pre>
   <label><input type="checkbox" id="confirm-collect"> Creating shards costs fees. Go ahead.</label>
@@ -79,7 +76,7 @@
 </section>
 
 <section id="fund" hidden>
-  <h2>4. Fund</h2>
+  <h2>4. Fund the vaults</h2>
   <label><input type="checkbox" id="confirm-fund"> Fund the shards through the private pool</label>
   <button id="fund-btn" disabled>Fund shards</button>
   <p id="pool-left">Pool balance left: unknown</p>
@@ -87,15 +84,15 @@
 </section>
 
 <section id="dash" hidden>
-  <h2>5. Dashboard</h2>
+  <h2>5. Say "I am still here"</h2>
   <p id="due">No shards yet.</p>
-  <button id="checkin-btn">Check in all shards</button>
+  <button id="checkin-btn">I am still here (check in)</button>
   <pre id="checkin-out"></pre>
   <table><thead><tr><th>Shard</th><th>Last check-in</th><th>Due</th></tr></thead><tbody id="dash-rows"></tbody></table>
 </section>
 
 <section id="edits" hidden>
-  <h2>6. Change the plan</h2>
+  <h2>Change the plan</h2>
   <p>Changes ask the receiving heir for a new invite; no funds move.</p>
   <label>From heir <input id="e-from"></label>
   <label>To heir <input id="e-to"></label>
@@ -108,14 +105,16 @@
 </section>
 
 <section id="backup" hidden>
-  <h2>Recovery words</h2>
+  <h2>Your recovery words</h2>
   <p class="warn">Anyone with these 24 words controls your vaults. Show them only when you are alone, then write them down offline.</p>
   <button id="backup-btn">Show my 24 recovery words</button>
   <pre id="backup-out"></pre>
 </section>
 
+<script src="/steps.js"></script>
 <script src="/passkey.js"></script>
 <script type="module" src="/wallet.js"></script>
 <script type="module" src="/app.js"></script>
+</main>
 </body>
 </html>

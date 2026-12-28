@@ -4,23 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heirline - notary</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 0 1rem 4rem; line-height: 1.4; }
-  #labels { position: sticky; top: 0; background: #fff3cd; border-bottom: 2px solid #b58900; padding: .4rem .6rem; font-weight: bold; }
-  section { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: .5rem; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { border: 1px solid #ccc; padding: .25rem .4rem; text-align: left; font-size: .9rem; }
-  pre { background: #f4f4f4; padding: .5rem; overflow-x: auto; white-space: pre-wrap; }
-  .bad { color: #8a1c1c; font-weight: bold; }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body data-token="__TOKEN__">
 <div id="labels" role="status">loading...</div>
-<h1>Heirline: notary check</h1>
-<p>Read-only. This page checks that a plan is real and describes what it holds. It never asks for a key and cannot move funds.</p>
+<header class="top">
+  <div class="brand">Heirline</div>
+  <h1>Check that a plan is real</h1>
+  <p class="lead">Read-only. This page checks that a plan matches the chain and describes what it holds. It never asks for a key and cannot move funds.</p>
+</header>
+<main>
 
 <section id="limits">
-  <h2>Limits you should know</h2>
+  <h2>Good to know first</h2>
   <ul>
     <li>A match means each shard on the chain holds the commitment the plan lists. It does not prove who the heirs are.</li>
     <li>Value is the median of the price sources listed in the report. A price is for information only and never moves funds.</li>
@@ -30,7 +26,7 @@
 </section>
 
 <section>
-  <h2>1. Load the plan view</h2>
+  <h2>1. Paste the plan view</h2>
   <p>Paste the file the owner exported (it lists shard addresses and commitments, nothing else).</p>
   <textarea id="pkg" rows="6" cols="70"></textarea>
   <button id="verify-btn">Check against the chain</button>
@@ -48,5 +44,6 @@
 </section>
 
 <script type="module" src="/notary.js"></script>
+</main>
 </body>
 </html>

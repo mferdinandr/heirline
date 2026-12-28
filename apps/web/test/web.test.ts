@@ -8,7 +8,7 @@ import { createMockBackend, createWebServer } from "../src/index.js";
 
 describe("copy lint (unit)", () => {
   it("no banned claim appears in any UI string", () => {
-    const files = [...readdirSync("public").map((f) => join("public", f)), "src/server.ts", "src/mock.ts", "src/main.ts"];
+    const files = [...readdirSync("public").filter((f) => f !== "wallet-bundle.js" /* generated third-party bundle */).map((f) => join("public", f)), "src/server.ts", "src/mock.ts", "src/main.ts"];
     for (const f of files) expect(lintCopy(readFileSync(f, "utf8")), f).toEqual([]);
   });
   it("the page shows the limitations and mode labels", () => {

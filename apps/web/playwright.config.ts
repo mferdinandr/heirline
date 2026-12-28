@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const server = (port: number) => ({
-  command: `HEIRLINE_WEB_MODE=mock PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
+  command: `HEIRLINE_PRIVY_APP_ID= HEIRLINE_WEB_MODE=mock PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
   url: `http://127.0.0.1:${port}/`,
   reuseExistingServer: false,
   timeout: 60_000,

@@ -3,4 +3,5 @@ packages:
   - "apps/*"
   - "services/*"
 allowBuilds:
+  "@reown/appkit": false
   esbuild: false

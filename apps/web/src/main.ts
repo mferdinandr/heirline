@@ -6,6 +6,9 @@ import { createMockBackend } from "./mock.js";
 import { createRealBackend } from "./real.js";
 import { createWebServer } from "./server.js";
 
+// Optional local settings (gitignored): HEIRLINE_PRIVY_APP_ID=<public app id>. Never put a Privy app secret here: this app does not use one.
+try { process.loadEnvFile(new URL("../.env.local", import.meta.url)); } catch { /* no local env file */ }
+
 const port = Number(process.env.PORT ?? 8788);
 const mock = process.env.HEIRLINE_WEB_MODE === "mock";
 const home = process.env.HEIRLINE_HOME ?? join(homedir(), ".heirline");
