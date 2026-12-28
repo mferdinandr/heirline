@@ -5,14 +5,15 @@ import type { AddressInfo } from "node:net";
 import { afterAll, describe, expect, it } from "vitest";
 import { lintCopy } from "@heirline/core";
 import { createMockBackend, createWebServer } from "../src/index.js";
+import { uiFiles, uiSrc } from "./ui-src.js";
 
 describe("copy lint (unit)", () => {
   it("no banned claim appears in any UI string", () => {
-    const files = [...readdirSync("public").filter((f) => f !== "wallet-bundle.js" /* generated third-party bundle */).map((f) => join("public", f)), "src/server.ts", "src/mock.ts", "src/main.ts"];
+    const files = [...uiFiles().filter((f) => /\.(tsx?|css)$/.test(f)), "src/server.ts", "src/mock.ts", "src/main.ts"];
     for (const f of files) expect(lintCopy(readFileSync(f, "utf8")), f).toEqual([]);
   });
   it("the page shows the limitations and mode labels", () => {
-    const html = readFileSync("public/index.html", "utf8");
+    const html = uiSrc("pages/Owner.tsx", "Shell.tsx");
     for (const must of ["unaudited", "testnet-only", "not post-quantum", "DEMO", "not a legal will", "id=\"labels\""]) expect(html, must).toContain(must);
   });
 });
@@ -72,11 +73,11 @@ describe("local companion api (unit, mock backend)", () => {
 describe("wallet connect (unit)", () => {
   it("is honest when Privy is not configured and never ships a secret", async () => {
     const { readFileSync } = await import("node:fs");
-    const js = readFileSync("public/wallet.js", "utf8");
-    const html = readFileSync("public/index.html", "utf8");
+    const js = uiSrc("Wallet.tsx", "PrivyWallet.tsx", "main.tsx");
+    const html = uiSrc("pages/Owner.tsx");
     expect(js).toContain("Not configured (belum selesai)");
     expect(js).not.toMatch(/app[_-]?secret/i);
-    expect(html).toContain("not done yet");
+    expect(js).toContain("not done yet");
     expect(lintCopy(js + html)).toEqual([]);
   });
 });
@@ -84,10 +85,11 @@ describe("wallet connect (unit)", () => {
 describe("landing page (unit)", () => {
   it("is honest, accessible and free of banned claims", async () => {
     const { readFileSync } = await import("node:fs");
-    const html = readFileSync("public/landing.html", "utf8") + readFileSync("public/landing.js", "utf8");
-    for (const must of ["unaudited", "not a legal will", "Not done yet", "Works on Stellar testnet", "MOCK", "prefers-reduced-motion"].slice(0, 5)) expect(html, must).toContain(must);
-    expect(readFileSync("public/landing.css", "utf8")).toContain("prefers-reduced-motion");
+    const html = uiSrc("pages/Landing.tsx");
+    for (const must of ["unaudited", "not a legal will", "Not done yet", "Works on Stellar testnet", "MOCK"].slice(0, 5)) expect(html, must).toContain(must);
+    expect(uiSrc("styles.css")).toContain("prefers-reduced-motion");
     expect(html).toContain('type="range"');
+    expect(html).toContain("useReducedMotion");
     expect(lintCopy(html)).toEqual([]);
   });
 });

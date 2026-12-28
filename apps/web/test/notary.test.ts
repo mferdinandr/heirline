@@ -7,14 +7,15 @@ import { buildCtxFromParts, parseArgs, run } from "@heirline/cli";
 import { lintCopy } from "@heirline/core";
 import { MockPoolAdapter } from "@heirline/pool-adapter";
 import { createMockBackend, createWebServer } from "../src/index.js";
+import { uiSrc } from "./ui-src.js";
 
 describe("notary page (unit)", () => {
   it("has no key, seed, passphrase or signing input, and no banned claim", () => {
-    const html = readFileSync("public/notary.html", "utf8");
-    const js = readFileSync("public/notary.js", "utf8");
-    expect(html).not.toMatch(/type="password"/i);
+    const html = uiSrc("pages/Notary.tsx", "Shell.tsx");
+    const js = "";
+    expect(html).not.toMatch(/PasswordInput|type="password"/i);
     expect(html + js).not.toMatch(/seed|private key|passphrase|recovery words|(^|[^a-z])sign\(/i);
-    expect(html.match(/<(input|textarea)\b/g)?.length).toBe(1); // only the pasted plan view
+    expect(html.match(/<(input|textarea|textinput|passwordinput)\b/gi)?.length).toBe(1); // only the pasted plan view
     expect(lintCopy(html + js)).toEqual([]);
     for (const must of ["unaudited", "DEMO", "not a legal will", 'id="labels"']) expect(html, must).toContain(must);
   });

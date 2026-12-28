@@ -26,14 +26,16 @@ test("landing explains the idea, the timeline works and the app links resolve", 
   await expect(page.locator("#stage-title")).toHaveText("Control moved to your heir");
   await expect(page.locator("#cancel")).toBeHidden();
 
-  // the three roles lead to working pages
-  for (const [href, text] of [["/app", "Open your account"], ["/heir", "Someone has left something for you"], ["/notary", "Check that a plan is real"]]) {
-    const r = await page.request.get(href);
-    expect(r.status(), href).toBe(200);
-    expect(await r.text()).toContain(text);
+  // the three roles lead to working pages, and every page has a Connect wallet button
+  await expect(page.getByRole("button", { name: "Connect wallet" }).first()).toBeVisible();
+  for (const [href, text] of [["/app", "Leave your crypto to the people you trust"], ["/heir", "Someone has left something for you"], ["/notary", "Check that a plan is real"]]) {
+    await page.goto(href);
+    await expect(page.locator("h1"), href).toContainText(text);
+    await expect(page.getByRole("button", { name: "Connect wallet" }).first(), href).toBeVisible();
   }
   expect((await page.request.get("/logo.svg")).status()).toBe(200);
   expect((await page.request.get("/favicon.svg")).headers()["content-type"]).toContain("image/svg+xml");
+  expect((await page.request.get("/../../etc/passwd")).status()).not.toBe(500);
 });
 
 test("landing has no horizontal scroll on a phone", async ({ page }) => {

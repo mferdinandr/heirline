@@ -9,10 +9,11 @@ import { buildCtxFromParts, parseArgs, run } from "@heirline/cli";
 import { deriveKeypair, lintCopy, seedToWords } from "@heirline/core";
 import { MockPoolAdapter } from "@heirline/pool-adapter";
 import { createMockBackend, createWebServer } from "../src/index.js";
+import { uiSrc } from "./ui-src.js";
 
 describe("heir page copy (unit)", () => {
   it("no banned claim in heir strings, limits and labels present", () => {
-    const html = readFileSync("public/heir.html", "utf8") + readFileSync("public/heir.js", "utf8");
+    const html = uiSrc("pages/Heir.tsx", "Shell.tsx");
     expect(lintCopy(html)).toEqual([]);
     for (const must of ["unaudited", "recovery words", "DEMO", "not a legal will", "id=\"labels\"", "wallet or any XLM"]) expect(html, must).toContain(must);
   });

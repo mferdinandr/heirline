@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { createServer, type IncomingMessage, type Server } from "node:http";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
@@ -9,7 +9,9 @@ import { CliError, keyPath, loadPlan, loadSeed, parseArgs, planPath, run, type C
 import { deriveKeypair, parsePackage, seedToWords, valueWithFeeds, verifyShards, type PriceFeed, type ShardEntry } from "@heirline/core";
 import { parseAmount } from "@heirline/pool-adapter";
 
-const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+// The React app (apps/ui) builds into dist. `make ui-build` creates it.
+const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "ui", "dist");
+const MIME: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".woff": "font/woff", ".png": "image/png", ".ico": "image/x-icon", ".map": "application/json" };
 const MAX_BODY = 256 * 1024;
 
 /** Commands the owner page may start. Anything that spends, claims or prints secrets is deliberately not reachable from it. */
@@ -135,16 +137,18 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
       const url = new URL(req.url ?? "/", "http://x");
       const host = req.headers.host ?? "";
       if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) return send(403, { error: "local access only" });
-      const page = (f: string) => send(200, readFileSync(join(PUBLIC, f), "utf8").replace("__TOKEN__", token), "text/html; charset=utf-8");
-      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return page("landing.html");
-      if (req.method === "GET" && url.pathname === "/app") return page("index.html");
-      if (req.method === "GET" && ["/logo.svg", "/logo-light.svg", "/favicon.svg"].includes(url.pathname)) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "image/svg+xml");
       if (req.method === "GET" && url.pathname === "/api/labels") return send(200, { labels: o.baseCtx({}).out.o.labels });
-      if (req.method === "GET" && (url.pathname === "/landing.css")) return send(200, readFileSync(join(PUBLIC, "landing.css"), "utf8"), "text/css; charset=utf-8");
-      if (req.method === "GET" && url.pathname === "/heir") return page("heir.html");
-      if (req.method === "GET" && url.pathname === "/notary") return page("notary.html");
-      if (req.method === "GET" && url.pathname === "/style.css") return send(200, readFileSync(join(PUBLIC, "style.css"), "utf8"), "text/css; charset=utf-8");
-      if (req.method === "GET" && (url.pathname === "/app.js" || url.pathname === "/heir.js" || url.pathname === "/notary.js" || url.pathname === "/passkey.js" || url.pathname === "/wallet.js" || url.pathname === "/steps.js" || url.pathname === "/landing.js" || url.pathname === "/wallet-bundle.js")) return send(200, readFileSync(join(PUBLIC, url.pathname.slice(1)), "utf8"), "text/javascript; charset=utf-8");
+      if (req.method === "GET" && !url.pathname.startsWith("/api/")) {
+        const root = resolve(PUBLIC);
+        if (!existsSync(join(root, "index.html"))) return send(503, "The web app is not built. Run: make ui-build", "text/plain; charset=utf-8");
+        const file = resolve(root, "." + decodeURIComponent(url.pathname));
+        if (file.startsWith(root + sep) && existsSync(file) && statSync(file).isFile() && extname(file) !== ".html") {
+          res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+          return res.end(readFileSync(file));
+        }
+        // Any other page path is a route of the single-page app. The token is only put into this document.
+        return send(200, readFileSync(join(root, "index.html"), "utf8").replace("__TOKEN__", token), "text/html; charset=utf-8");
+      }
       if (req.headers["x-heirline-token"] !== token) return send(403, { error: "missing or wrong token" });
 
       if (req.method === "GET" && url.pathname === "/api/config") return send(200, { privyAppId: o.privyAppId ?? null });

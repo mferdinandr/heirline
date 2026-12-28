@@ -1,0 +1,12 @@
+/* Small global touches. Everything else comes from the Mantine theme. */
+body { background: #f3f7f7; color: #12283a; -webkit-font-smoothing: antialiased; }
+pre.out { background: #f1efe9; border-radius: 10px; padding: .7rem .85rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: .85rem; margin: .6rem 0 0; }
+pre.out:empty { display: none; }
+.mantine-focus-auto:focus-visible, :focus-visible { outline: 3px solid #f0b35a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+input[type="range"]#days { width: 100%; margin: .6rem 0 0; accent-color: #f0b35a; height: 8px; border-radius: 8px; appearance: none; background: linear-gradient(90deg,#f0b35a var(--pct,0%),#d3e5e8 var(--pct,0%)); }
+input[type="range"]#days::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #f0b35a; box-shadow: 0 2px 8px rgba(16,58,69,.35); cursor: grab; }
+input[type="range"]#days::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #f0b35a; cursor: grab; }
+@media (max-width: 62em) { .flow-arrow { display: none; } }
+.bad { color: #a02020; }
+[hidden] { display: none !important; }
