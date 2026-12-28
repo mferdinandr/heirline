@@ -19,7 +19,7 @@ async function boot() {
   if (appId) {
     // Privy is a large bundle, so it is only fetched when an App ID is configured.
     const { PrivyProvider } = await import("@privy-io/react-auth");
-    Provider = ({ children }) => <PrivyProvider appId={appId} config={{ embeddedWallets: { createOnLogin: "off" } as never }}>{children}</PrivyProvider>;
+    Provider = ({ children }) => <PrivyProvider appId={appId} config={{ loginMethods: ["wallet", "email", "google"], embeddedWallets: { createOnLogin: "off" } as never }}>{children}</PrivyProvider>;
   }
   createRoot(document.getElementById("root")!).render(
     <React.StrictMode>

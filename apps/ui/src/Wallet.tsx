@@ -7,6 +7,7 @@ import { IconWallet } from "@tabler/icons-react";
 export const WalletConfig = createContext<{ appId: string | null }>({ appId: null });
 
 const PrivyWallet = lazy(() => import("./PrivyWallet"));
+const StellarWallet = lazy(() => import("./StellarWallet"));
 
 const NOT_CONFIGURED = "Not configured (belum selesai): set HEIRLINE_PRIVY_APP_ID to a Privy App ID and restart. Everything else works without it.";
 
@@ -15,6 +16,8 @@ export function WalletPanel({ stateId }: { stateId?: string }) {
   const { appId } = useContext(WalletConfig);
   return (
     <div>
+      <Suspense fallback={<Text>Loading...</Text>}><StellarWallet stateId={stateId} /></Suspense>
+      <Text fw={700} mt="md" mb={4}>Or sign in with email, Google or a wallet through Privy</Text>
       {appId ? (
         <Suspense fallback={<Text id={stateId}>Loading Privy...</Text>}>
           <PrivyWallet appId={appId} stateId={stateId} />
