@@ -71,13 +71,12 @@ describe("local companion api (unit, mock backend)", () => {
 });
 
 describe("wallet connect (unit)", () => {
-  it("is honest when Privy is not configured and never ships a secret", async () => {
+  it("is honest about what a connected wallet can do and never ships a secret", async () => {
     const { readFileSync } = await import("node:fs");
-    const js = uiSrc("Wallet.tsx", "PrivyWallet.tsx", "main.tsx");
+    const js = uiSrc("Wallet.tsx", "main.tsx");
     const html = uiSrc("pages/Owner.tsx");
-    expect(js).toContain("Not configured (belum selesai)");
     expect(js).not.toMatch(/app[_-]?secret/i);
-    expect(js).toContain("not done yet");
+    expect(js).toContain("is not done yet");
     expect(lintCopy(js + html)).toEqual([]);
   });
 });

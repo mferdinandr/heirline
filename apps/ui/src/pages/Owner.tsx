@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, Checkbox, Group, PasswordInput, SimpleGrid, Stepper, Table, Text, TextInput } from "@mantine/core";
-import { IconChecklist, IconCoins, IconEye, IconHeartHandshake, IconKey, IconLock, IconMailForward, IconPencil, IconSend, IconWallet } from "@tabler/icons-react";
+import { IconChecklist, IconCoins, IconEye, IconHeartHandshake, IconKey, IconLock, IconMailForward, IconPencil, IconSend } from "@tabler/icons-react";
 import { api, errText, runJob } from "../api";
 import { AppPage } from "../Shell";
 import { PasskeyBox } from "../Passkey";
-import { WalletPanel } from "../Wallet";
 import { Card, fmtWhen, Limits, Out } from "../ui";
 
 interface Shard { address?: string; commitmentHex?: string; fundedTx?: string }
@@ -82,10 +81,6 @@ export default function Owner() {
           <Text id="unlock-msg" fz="sm" c="ink.6">{unlockMsg || out.unlock}</Text>
         </Group>
         <PasskeyBox role="owner" getPassphrase={() => pass} onUnlocked={async () => { setUnlockMsg("Unlocked."); await refresh(); }} />
-      </Card>
-
-      <Card id="wallet" icon={<IconWallet />} title="Connect a wallet (experimental)" hint="Sign in with Privy to get a Stellar address for the owner.">
-        <WalletPanel stateId="wallet-state" />
       </Card>
 
       {ready && (

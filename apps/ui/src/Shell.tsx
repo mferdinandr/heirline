@@ -20,6 +20,9 @@ const links = [["/app", "Owner"], ["/heir", "Heir"], ["/notary", "Notary"]] as c
 
 /** Honest mode banner. Always on screen: MOCK / testnet / DEMO labels come from the local program. */
 export function LabelsBar({ labels }: { labels: string[] | null }) {
+  // The plain "testnet" label is not shown as a banner. MOCK and DEMO labels always are.
+  const quiet = labels !== null && labels.every((l) => l.trim().toLowerCase() === "testnet");
+  if (quiet) return <Box id="labels" role="status" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{labels.join("  |  ")}</Box>;
   return (
     <Box id="labels" role="status" py={6} px="md" ta="center" fz="xs" style={{ background: "#FBF1D6", color: "#7A5A00", borderBottom: "1px solid #E6D79D", position: "sticky", top: 0, zIndex: 20 }}>
       {labels === null ? "loading..." : labels.join("  |  ")}

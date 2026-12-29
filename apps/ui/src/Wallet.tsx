@@ -1,44 +1,38 @@
-import { createContext, lazy, Suspense, useContext } from "react";
-import { Button, Modal, Text, type ButtonProps } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { IconWallet } from "@tabler/icons-react";
+import { useState } from "react";
+import { Button, Menu, type ButtonProps } from "@mantine/core";
+import { IconPlugConnected, IconWallet } from "@tabler/icons-react";
 
-/** The PUBLIC Privy App ID from the local program, or null when none is set. */
-export const WalletConfig = createContext<{ appId: string | null }>({ appId: null });
+const short = (a: string) => `${a.slice(0, 4)}...${a.slice(-4)}`;
 
-const PrivyWallet = lazy(() => import("./PrivyWallet"));
-const StellarWallet = lazy(() => import("./StellarWallet"));
-
-const NOT_CONFIGURED = "Not configured (belum selesai): set HEIRLINE_PRIVY_APP_ID to a Privy App ID and restart. Everything else works without it.";
-
-/** Shown on the owner page and inside the Connect wallet window. `stateId` lets tests find the status line. */
-export function WalletPanel({ stateId }: { stateId?: string }) {
-  const { appId } = useContext(WalletConfig);
-  return (
-    <div>
-      <Suspense fallback={<Text>Loading...</Text>}><StellarWallet stateId={stateId} /></Suspense>
-      <Text fw={700} mt="md" mb={4}>Or sign in with Privy</Text>
-      {appId ? (
-        <Suspense fallback={<Text id={stateId}>Loading Privy...</Text>}>
-          <PrivyWallet appId={appId} stateId={stateId} />
-        </Suspense>
-      ) : (
-        <Text id={stateId} c="ink.6">{NOT_CONFIGURED}</Text>
-      )}
-      <Text fz="sm" c="ink.5" mt="sm">Pool deposits are still signed by the <code>spp</code> account. Signing them with a connected wallet is <strong>not done yet</strong>.</Text>
-    </div>
-  );
-}
-
-/** Always visible in the top bar, so connecting a wallet is never hidden away. */
+/**
+ * The one Connect wallet button, in every page header. It opens the Stellar Wallets Kit list
+ * (Freighter, xBull, LOBSTR, MetaMask, Albedo, WalletConnect and more). Only the public address is read.
+ * Signing pool deposits with the connected wallet is not done yet: those still use the `spp` account.
+ */
 export function WalletButton(props: ButtonProps) {
-  const [open, { open: show, close }] = useDisclosure(false);
+  const [address, setAddress] = useState<string | null>(() => sessionStorage.getItem("heirline-wallet"));
+  const [msg, setMsg] = useState("");
+  const kit = async () => {
+    const { StellarWalletsKit, Networks } = await import("@creit.tech/stellar-wallets-kit");
+    const { defaultModules } = await import("@creit.tech/stellar-wallets-kit/modules/utils");
+    StellarWalletsKit.init({ modules: defaultModules(), network: Networks.TESTNET });
+    return StellarWalletsKit;
+  };
+  const connect = async () => {
+    try {
+      const { address } = await (await kit()).authModal();
+      sessionStorage.setItem("heirline-wallet", address);
+      setAddress(address);
+      setMsg("");
+    } catch (e) { setMsg((e as Error)?.message || ""); }
+  };
+  const disconnect = async () => { try { await (await kit()).disconnect(); } catch { /* nothing to disconnect */ } sessionStorage.removeItem("heirline-wallet"); setAddress(null); };
+
+  if (!address) return <Button id="wallet-state" variant="light" leftSection={<IconWallet size={18} />} onClick={connect} title={msg || undefined} {...props}>Connect wallet</Button>;
   return (
-    <>
-      <Button variant="light" leftSection={<IconWallet size={18} />} onClick={show} {...props}>Connect wallet</Button>
-      <Modal opened={open} onClose={close} title="Connect a wallet (experimental)" size="md" centered>
-        <WalletPanel />
-      </Modal>
-    </>
+    <Menu position="bottom-end">
+      <Menu.Target><Button id="wallet-state" variant="light" leftSection={<IconPlugConnected size={18} />} {...props}>{short(address)}</Button></Menu.Target>
+      <Menu.Dropdown><Menu.Label>Public address only (testnet)</Menu.Label><Menu.Item onClick={() => navigator.clipboard.writeText(address)}>Copy address</Menu.Item><Menu.Item onClick={disconnect}>Disconnect</Menu.Item></Menu.Dropdown>
+    </Menu>
   );
 }

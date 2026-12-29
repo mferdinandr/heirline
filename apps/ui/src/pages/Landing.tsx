@@ -194,7 +194,7 @@ export default function Landing() {
             {[
               ["teal", IconCheck, "Works on Stellar testnet", "Vault contracts, the private pool entry, check-ins, claims, takeover, spending with an ML-DSA signature, and a notary check. A full run passes nine scenarios with real transactions, listed in the evidence file."],
               ["lantern", IconBuildingBank, "Stand-in for fast tests", "A fake chain runs the quick tests and the offline demo. It is always labelled MOCK and does not verify signatures."],
-              ["gray", IconClockHour4, "Not done yet", "A mainnet run, an audit, a second price source for valuation, signing pool deposits with a Privy wallet, passkeys on real devices, and email reminders."],
+              ["gray", IconClockHour4, "Not done yet", "A mainnet run, an audit, a second price source for valuation, signing pool deposits with a connected wallet, passkeys on real devices, and email reminders."],
             ].map(([c, Icon, t, d]) => {
               const I = Icon as typeof IconCheck;
               return (

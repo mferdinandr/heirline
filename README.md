@@ -33,7 +33,7 @@ Heirline is a complement to an estate plan. It is not a legal will and not legal
 | Relayer, keeper, CLI (owner, heir, recovery, plan changes) | Done, exercised on testnet |
 | Web UI: landing page plus owner, heir and notary pages (React with Mantine, built by `make ui-build`, calm palette, logo) | Done. Fast tests use a **MOCK** chain; `make web-testnet` drives the same pages on real testnet (passed, about 8 minutes) |
 | Notary price valuation | Median logic tested. Live Reflector CEX/DEX oracle read on testnet works. Only one XLM oracle was found on testnet, so a median of 2 needs a second source; the page then shows the reading but **no value** |
-| Wallet connect with Privy (owner page) | **Experimental.** The "Connect wallet" button is on every page. Needs a public `HEIRLINE_PRIVY_APP_ID` (in the gitignored `apps/web/.env.local`). The sign-in window opens with our app ID; completing a sign-in and creating a Stellar wallet is **not tested** (needs an email code). Signing pool deposits with it is **not done**; they still use the `spp` account |
+| Wallet connect (Stellar Wallets Kit: Freighter, xBull, LOBSTR, MetaMask, Albedo, WalletConnect) | **Experimental.** One \"Connect wallet\" button in every header; it reads the public address only. Connecting a real wallet was not tested here (needs a browser extension). Signing pool deposits with it is **not done**; they still use the `spp` account |
 | Passkey unlock | **Experimental**, virtual authenticator tested only, no real devices |
 | `make demo` (nine scenarios on testnet, DEMO timers) | Passes, rows in `docs/evidence.md` |
 | `make demo-offline` (same nine on a **MOCK** chain and pool) | Passes. MOCK does not verify signatures |
