@@ -6,7 +6,6 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "tsx src/main.ts",
-    "start:mock": "HEIRLINE_WEB_MODE=mock tsx src/main.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"

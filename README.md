@@ -31,12 +31,11 @@ Heirline is a complement to an estate plan. It is not a legal will and not legal
 | Key derivation, ML-DSA signing, commitments, plan package | Done |
 | Pool entry through Stellar Private Payments | Done on testnet only (the pool is testnet-only and unaudited) |
 | Relayer, keeper, CLI (owner, heir, recovery, plan changes) | Done, exercised on testnet |
-| Web UI: landing page plus owner, heir and notary pages (React with Mantine, built by `make ui-build`, calm palette, logo) | Done. Fast tests use a **MOCK** chain; `make web-testnet` drives the same pages on real testnet (passed, about 8 minutes) |
+| Web UI: landing page plus owner, heir and notary pages (React with Mantine, built by `make ui-build`, calm palette, logo) | Done. `make web-testnet` drives the pages on real Stellar testnet (passed, about 8 minutes) |
 | Notary price valuation | Median logic tested. Live Reflector CEX/DEX oracle read on testnet works. Only one XLM oracle was found on testnet, so a median of 2 needs a second source; the page then shows the reading but **no value** |
 | Wallet connect (Stellar Wallets Kit: Freighter, xBull, LOBSTR, MetaMask, Albedo, WalletConnect) | **Experimental.** One \"Connect wallet\" button in every header; it reads the public address only. Connecting a real wallet was not tested here (needs a browser extension). Signing pool deposits with it is **not done**; they still use the `spp` account |
 | Passkey unlock | **Experimental**, virtual authenticator tested only, no real devices |
 | `make demo` (nine scenarios on testnet, DEMO timers) | Passes, rows in `docs/evidence.md` |
-| `make demo-offline` (same nine on a **MOCK** chain and pool) | Passes. MOCK does not verify signatures |
 | Mainnet cycle (one ShardVault, no pool, small value) | **Not done yet** |
 | Archive-then-claim (vault expiring while idle) | **Not observed** (spike 5). Mitigation: keeper must refresh rent |
 | Encrypted package opening in the notary page, hosted relayer, email notifications | **Not done** |
@@ -57,14 +56,13 @@ Short DEMO timers (60 s check-in, 40 s grace) exist only for demos and are label
 
 ```bash
 pnpm install      # Node >= 22.12, pnpm
-make demo-offline # one command: all nine scenarios on a local MOCK chain, no keys, a few seconds
+./run.sh start    # builds the app and opens it on Stellar testnet: http://localhost:8788
 ```
 
 Run the web app:
 
 ```bash
-./run.sh start        # real Stellar testnet, http://localhost:8788
-./run.sh start mock   # fake chain, no keys
+./run.sh start        # Stellar testnet, http://localhost:8788
 ./run.sh status
 ./run.sh stop
 ```
@@ -75,7 +73,7 @@ More:
 make verify       # every capability's tests (unit, contracts, UI with Playwright)
 make web-testnet  # the owner, heir and notary pages on real testnet (about 8 minutes, funded aliases)
 make demo         # the nine scenarios on Stellar testnet with the real pool (about 10 minutes, needs stellar + spp CLIs and funded aliases, see apps/demo/README.md)
-HEIRLINE_WEB_MODE=mock pnpm --filter @heirline/web start   # landing page at /, then /app (owner), /heir, /notary on a MOCK chain (drop the variable for real testnet)
+pnpm --filter @heirline/web start   # landing page at /, then /app (owner), /heir, /notary, on Stellar testnet
 apps/cli/bin/heirline help
 ```
 
@@ -83,7 +81,7 @@ Toolchain is pinned: Protocol 30, Stellar CLI 30.0.1, `soroban-sdk` 30.0.0, JS S
 
 ## Evidence
 
-Contract IDs and transaction hashes (testnet, with the DEMO and MOCK labels) are in [docs/evidence.md](docs/evidence.md), appended by scripts and never edited. Spike results: [docs/spikes](docs/spikes). Testnet factory: `CCO2LY4AOOQ6CRI4HRQEHG2SCMBU2P4E3MTLRQTCRCUZ23252XEELVW2`.
+Contract IDs and transaction hashes (testnet, with the DEMO labels) are in [docs/evidence.md](docs/evidence.md), appended by scripts and never edited. Spike results: [docs/spikes](docs/spikes). Testnet factory: `CCO2LY4AOOQ6CRI4HRQEHG2SCMBU2P4E3MTLRQTCRCUZ23252XEELVW2`.
 Mainnet: no rows yet.
 
 ## Layout

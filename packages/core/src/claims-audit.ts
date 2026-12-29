@@ -41,7 +41,7 @@ export function checkReadme(text: string): string[] {
   for (const h of README_SECTIONS) if (!new RegExp(`^## ${h}`, "m").test(text)) problems.push(`missing section "${h}"`);
   if (!/Stellar Private Payments/.test(text) || !/Nethermind/.test(text)) problems.push("missing credit: Stellar Private Payments by Nethermind");
   if (!/Lattice Will/.test(text)) problems.push("missing credit: Lattice Will");
-  if (!/make demo-offline/.test(text)) problems.push("How to run has no one-command start");
-  for (const word of ["MOCK", "DEMO", "unaudited"]) if (!new RegExp(word, "i").test(text)) problems.push(`README never says "${word}"`);
+  if (!/\.\/run\.sh start/.test(text)) problems.push("How to run has no one-command start");
+  for (const word of ["DEMO", "unaudited"]) if (!new RegExp(word, "i").test(text)) problems.push(`README never says "${word}"`);
   return problems;
 }

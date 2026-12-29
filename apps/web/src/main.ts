@@ -1,4 +1,4 @@
-// Owner web app companion. Usage: tsx src/main.ts   (HEIRLINE_WEB_MODE=mock for a no-funds demo; otherwise real testnet)
+// Owner web app companion. Usage: tsx src/main.ts   (Stellar testnet; HEIRLINE_WEB_MODE=mock exists only as a test double for the automated browser tests)
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { buildCtx, parseArgs } from "@heirline/cli";

@@ -85,7 +85,7 @@ describe("landing page (unit)", () => {
   it("is honest, accessible and free of banned claims", async () => {
     const { readFileSync } = await import("node:fs");
     const html = uiSrc("pages/Landing.tsx");
-    for (const must of ["not a legal will", "Coming next", "Works on Stellar testnet", "MOCK"].slice(0, 5)) expect(html, must).toContain(must);
+    for (const must of ["not a legal will", "Coming next", "Works on Stellar testnet"].slice(0, 5)) expect(html, must).toContain(must);
     expect(uiSrc("styles.css")).toContain("prefers-reduced-motion");
     expect(html).toContain('type="range"');
     expect(html).toContain("useReducedMotion");

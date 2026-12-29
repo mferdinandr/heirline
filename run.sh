@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Heirline: start / stop / status for the whole project (web app + relayer, in testnet mode).
-#   ./run.sh start          real Stellar testnet (needs stellar aliases heirline-dev and heirline-relayer)
-#   ./run.sh start mock     fake chain, no keys, nothing real
+#   ./run.sh start          Stellar testnet (needs stellar aliases heirline-dev and heirline-relayer)
 #   ./run.sh stop
 #   ./run.sh status
 set -euo pipefail
@@ -35,19 +34,17 @@ start() {
   echo "building the web app..."
   make --no-print-directory ui-build
   local root; root="$(pwd)"
-  local extra=""
-  [[ "${1:-}" == "mock" ]] && extra="HEIRLINE_WEB_MODE=mock HEIRLINE_PRIVY_APP_ID="
-  (cd apps/web && env $extra PORT="$PORT" nohup ./node_modules/.bin/tsx src/main.ts >"$root/$LOG" 2>&1 & echo $! >"$root/$PIDFILE")
+  (cd apps/web && env PORT="$PORT" nohup ./node_modules/.bin/tsx src/main.ts >"$root/$LOG" 2>&1 & echo $! >"$root/$PIDFILE")
   for _ in $(seq 1 40); do
-    curl -fs -o /dev/null "http://localhost:$PORT/" && { echo "running (${1:-testnet}): http://localhost:$PORT"; echo "stop with: ./run.sh stop"; return; }
+    curl -fs -o /dev/null "http://localhost:$PORT/" && { echo "running (testnet): http://localhost:$PORT"; echo "stop with: ./run.sh stop"; return; }
     sleep 0.5
   done
   echo "did not start, see $LOG"; tail -20 "$LOG"; exit 1
 }
 
 case "${1:-}" in
-  start) start "${2:-}" ;;
+  start) start ;;
   stop) stop ;;
   status) running && echo "running: http://localhost:$PORT" || echo "not running" ;;
-  *) echo "usage: ./run.sh start [mock] | stop | status"; exit 1 ;;
+  *) echo "usage: ./run.sh start | stop | status"; exit 1 ;;
 esac

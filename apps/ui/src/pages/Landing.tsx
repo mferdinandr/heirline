@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Accordion, Anchor, Badge, Box, Button, Container, Group, SimpleGrid, Stack, Tabs, Text, ThemeIcon } from "@mantine/core";
-import { IconArrowRight, IconBuildingBank, IconCheck, IconClockHour4, IconEyeOff, IconHeartHandshake, IconLock, IconShieldCheck, IconUsers, IconWallet } from "@tabler/icons-react";
+import { IconArrowRight, IconCheck, IconClockHour4, IconEyeOff, IconHeartHandshake, IconLock, IconShieldCheck, IconUsers, IconWallet } from "@tabler/icons-react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LabelsBar, Logo, useLabels } from "../Shell";
@@ -187,11 +187,10 @@ export default function Landing() {
       <Box id="status" component="section" py={{ base: 40, md: 70 }} style={{ background: "#f3f7f7" }}>
         <Container size="md">
           <Text component="h2" ff={SERIF} fz={{ base: 28, md: 36 }} m={0} c="ink.8">What works today</Text>
-          <Text c="ink.6" mt="xs" mb="lg">What is live, what is practice mode, and what comes next.</Text>
+          <Text c="ink.6" mt="xs" mb="lg">What is live and what comes next.</Text>
           <Stack gap="md">
             {[
               ["teal", IconCheck, "Works on Stellar testnet", "Vault contracts, the private pool entry, check-ins, claims, takeover, spending with an ML-DSA signature, and a notary check. A full run passes nine scenarios with real transactions, listed in the evidence file."],
-              ["lantern", IconBuildingBank, "Practice mode", "A simulated chain runs quick tests and the offline demo. It is always labelled MOCK."],
               ["gray", IconClockHour4, "Coming next", "A mainnet release, a second price source for valuation, signing pool deposits with a connected wallet, passkeys on real devices, and email reminders."],
             ].map(([c, Icon, t, d]) => {
               const I = Icon as typeof IconCheck;

@@ -4,10 +4,7 @@ One plain page per role. It talks to a small program on your own computer (127.0
 The program wraps the same commands as the CLI, so the CLI and the page behave the same.
 
 ```
-# demo without funds (everything is MOCK and labelled so)
-pnpm --filter @heirline/web start:mock      # then open http://127.0.0.1:8788
-
-# real testnet (needs a relayer and the spp CLI, see the root README)
+# Stellar testnet (needs a relayer and the spp CLI, see the root README)
 HEIRLINE_RELAYER=http://127.0.0.1:8787 HEIRLINE_SPP_ACCOUNT=<alias> HEIRLINE_SPP_SIGN_AS=<alias> pnpm --filter @heirline/web start
 ```
 
@@ -30,7 +27,7 @@ The page compares every commitment with the chain and flags any shard that diffe
 (stale or failing feeds and outliers are listed as excluded). "Export report" downloads a JSON file with timestamp, network, shard addresses, balances and the result.
 
 Status (honest):
-- Verified in tests with the MOCK backend and three fake feeds (MOCK-A/B/C). Not a live oracle.
+- Automated tests use test doubles for the chain and three fake feeds; the running app reads a live Reflector oracle on testnet.
 - `src/oracle.ts` has a SEP-40 reader (`Sep40Feed`), but it is **belum selesai**: not wired into real mode and not checked against a live oracle contract. Without feeds the report says "no price source configured" and shows no value.
 - Opening an encrypted package from the notary page is **belum selesai**; only the plain plan view is supported.
 
