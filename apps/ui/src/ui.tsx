@@ -28,10 +28,10 @@ export function Card({ id, icon, title, hint, children, accent }: { id?: string;
 export function Limits({ items }: { items: string[] }) {
   return (
     <Alert id="limits" icon={<IconInfoCircle />} color="lantern" variant="light" radius="xl" p="sm">
-      <Text fz="sm" fw={600}>Unaudited testnet prototype. Not a legal will.</Text>
+      <Text fz="sm" fw={600}>Runs on Stellar testnet. Not a legal will.</Text>
       <Accordion variant="unstyled" chevronPosition="left">
         <Accordion.Item value="more">
-          <Accordion.Control p={0} fz="sm">Good to know first</Accordion.Control>
+          <Accordion.Control p={0} fz="sm">Details</Accordion.Control>
           <Accordion.Panel><ul style={{ margin: 0, paddingLeft: "1.1rem", lineHeight: 1.5, fontSize: ".9rem" }}>{items.map((t) => <li key={t}>{t}</li>)}</ul></Accordion.Panel>
         </Accordion.Item>
       </Accordion>

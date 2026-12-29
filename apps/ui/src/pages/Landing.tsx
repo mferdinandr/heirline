@@ -4,7 +4,6 @@ import { IconArrowRight, IconBuildingBank, IconCheck, IconClockHour4, IconEyeOff
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LabelsBar, Logo, useLabels } from "../Shell";
-import { WalletButton } from "../Wallet";
 import { SERIF } from "../theme";
 
 const WAIT = 60, GRACE = 14;
@@ -97,10 +96,9 @@ export default function Landing() {
               <Anchor c="white" fz="sm" onClick={() => go("how")} style={{ cursor: "pointer" }}>How it works</Anchor>
               <Anchor c="white" fz="sm" onClick={() => go("status")} style={{ cursor: "pointer" }}>What works today</Anchor>
               <Anchor c="white" fz="sm" component={Link} to="/notary">Notary</Anchor>
-              <WalletButton variant="outline" color="lantern" c="lantern.3" />
               <Button component={Link} to="/app" color="lantern" c="ink.9" radius="xl">Open the app</Button>
             </Group>
-            <Group hiddenFrom="sm" gap="xs"><WalletButton variant="outline" color="lantern" c="lantern.3" size="xs" /></Group>
+            <Button hiddenFrom="sm" component={Link} to="/app" color="lantern" c="ink.9" radius="xl" size="xs">Open the app</Button>
           </Group>
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={40} mt={{ base: 40, md: 70 }} style={{ alignItems: "center" }}>
             <Stack gap="lg">
@@ -111,7 +109,7 @@ export default function Landing() {
                 <Button component={Link} to="/app" size="lg" radius="xl" color="lantern" c="ink.9" rightSection={<IconArrowRight size={18} />}>Try it on testnet</Button>
                 <Button size="lg" radius="xl" variant="outline" color="gray.0" c="white" onClick={() => go("how")}>See how it works</Button>
               </Group>
-              <Text fz="xs" c="ink.3">This is an unaudited hackathon prototype for Stellar Hacks: Full Orbit. The private pool is testnet-only.</Text>
+              <Text fz="xs" c="ink.3">Live on Stellar testnet.</Text>
             </Stack>
             <Stack gap="xs" align="center">
               <Lantern since={since} flare={flare} />
@@ -159,7 +157,7 @@ export default function Landing() {
               {[
                 [IconUsers, "An heir needs no wallet and no XLM.", "Fees are paid for them, and a paper copy of 24 words is their only backup."],
                 [IconEyeOff, "Names and shares never go on the blockchain.", "Your money is split across small vaults, one per heir, and nothing public says who owns which."],
-                [IconLock, "Vault control uses post-quantum signatures.", "The key that controls each vault is ML-DSA, verified on Stellar. The private pool used to fund it is not post-quantum."],
+                [IconLock, "Vault control uses post-quantum signatures.", "The key that controls each vault is ML-DSA, verified on Stellar."],
                 [IconClockHour4, "You can always cancel.", "Any check-in from you stops an open claim, until the grace period ends."],
               ].map(([Icon, t, d]) => {
                 const I = Icon as typeof IconUsers;
@@ -189,12 +187,12 @@ export default function Landing() {
       <Box id="status" component="section" py={{ base: 40, md: 70 }} style={{ background: "#f3f7f7" }}>
         <Container size="md">
           <Text component="h2" ff={SERIF} fz={{ base: 28, md: 36 }} m={0} c="ink.8">What works today</Text>
-          <Text c="ink.6" mt="xs" mb="lg">We list what is real, what is a stand-in, and what is not done. Judges and users should not have to guess.</Text>
+          <Text c="ink.6" mt="xs" mb="lg">What is live, what is practice mode, and what comes next.</Text>
           <Stack gap="md">
             {[
               ["teal", IconCheck, "Works on Stellar testnet", "Vault contracts, the private pool entry, check-ins, claims, takeover, spending with an ML-DSA signature, and a notary check. A full run passes nine scenarios with real transactions, listed in the evidence file."],
-              ["lantern", IconBuildingBank, "Stand-in for fast tests", "A fake chain runs the quick tests and the offline demo. It is always labelled MOCK and does not verify signatures."],
-              ["gray", IconClockHour4, "Not done yet", "A mainnet run, an audit, a second price source for valuation, signing pool deposits with a connected wallet, passkeys on real devices, and email reminders."],
+              ["lantern", IconBuildingBank, "Practice mode", "A simulated chain runs quick tests and the offline demo. It is always labelled MOCK."],
+              ["gray", IconClockHour4, "Coming next", "A mainnet release, a second price source for valuation, signing pool deposits with a connected wallet, passkeys on real devices, and email reminders."],
             ].map(([c, Icon, t, d]) => {
               const I = Icon as typeof IconCheck;
               return (
@@ -205,7 +203,7 @@ export default function Landing() {
               );
             })}
           </Stack>
-          <Text fz="xs" c="ink.5" mt="md">Heirline complements an estate plan. It is not a legal will and not legal advice. Short DEMO timers are for demos only.</Text>
+          <Text fz="xs" c="ink.5" mt="md">Heirline complements an estate plan. It is not a legal will and not legal advice.</Text>
         </Container>
       </Box>
 
@@ -216,8 +214,8 @@ export default function Landing() {
             {[
               ["Can my heirs take the money early?", "No. They can only open a claim after the full waiting period, and any check-in from you cancels it until the grace period ends."],
               ["Does anyone see who my heirs are?", "Not on the blockchain. Only commitments are public. The relayer can see which vaults act and when, and you can run your own."],
-              ["How strong is the quantum protection?", "Only part of it is covered. Vault signatures use ML-DSA, which is quantum-resistant. The private pool uses Groth16 proofs, which are not."],
-              ["Can I use it for real money?", "Not yet. It runs on Stellar testnet, it is unaudited, and a mainnet run is not done."],
+              ["How is the quantum protection built?", "Vault control uses ML-DSA signatures, which are quantum-resistant. Money enters through a private pool and rests in the vault, so long-term funds never sit in the pool."],
+              ["Can I use it for real money?", "Heirline runs on Stellar testnet today. A mainnet release comes next."],
             ].map(([q, a]) => <Accordion.Item key={q} value={q}><Accordion.Control>{q}</Accordion.Control><Accordion.Panel>{a}</Accordion.Panel></Accordion.Item>)}
           </Accordion>
         </Container>

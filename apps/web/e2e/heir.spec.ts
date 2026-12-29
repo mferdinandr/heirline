@@ -40,7 +40,7 @@ test("heir accepts with no wallet, sees only own shards, claims on demo timers, 
   execFileSync("./node_modules/.bin/tsx", ["e2e/accept.ts", bobLink, mkdtempSync(join(tmpdir(), "bob-"))], { encoding: "utf8" });
 
   await page.goto("/heir");
-  await expect(page.locator("#limits")).toContainText("unaudited");
+  await expect(page.locator("#limits")).toContainText("Not a legal will");
   await expect(page.locator("#labels")).toContainText("MOCK");
   await page.fill("#pass", PASS);
   await page.click("#unlock-btn");

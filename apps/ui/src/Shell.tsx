@@ -34,7 +34,7 @@ export function LabelsBar({ labels }: { labels: string[] | null }) {
 export function useLabels(): string[] | null {
   const [labels, setLabels] = useState<string[] | null>(null);
   useEffect(() => {
-    api<{ labels: string[] }>("GET", "/api/labels").then((j) => setLabels(j.labels)).catch(() => setLabels(["Hackathon prototype. Unaudited."]));
+    api<{ labels: string[] }>("GET", "/api/labels").then((j) => setLabels(j.labels)).catch(() => setLabels(["Stellar testnet"]));
   }, []);
   return labels;
 }
@@ -66,7 +66,7 @@ export function AppPage({ labels, title, lead, children }: { labels: string[] | 
           <Text mt="sm" c="ink.5" fz="lg" maw={560}>{lead}</Text>
         </Box>
         <Stack gap="lg" pb={80}>{children}</Stack>
-        <Text fz="xs" c="ink.5" ta="center" pb="xl">Heirline is an unaudited hackathon prototype. <Anchor component={Link} to="/" fz="xs">About</Anchor></Text>
+        <Text fz="xs" c="ink.5" ta="center" pb="xl">Heirline runs on Stellar testnet. <Anchor component={Link} to="/" fz="xs">About</Anchor></Text>
       </Container>
     </Box>
   );

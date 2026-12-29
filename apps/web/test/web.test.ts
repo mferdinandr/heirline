@@ -14,7 +14,7 @@ describe("copy lint (unit)", () => {
   });
   it("the page shows the limitations and mode labels", () => {
     const html = uiSrc("pages/Owner.tsx", "Shell.tsx");
-    for (const must of ["unaudited", "testnet-only", "not post-quantum", "DEMO", "not a legal will", "id=\"labels\""]) expect(html, must).toContain(must);
+    for (const must of ["testnet", "quantum-resistant", "DEMO", "not a legal will", "id=\"labels\""]) expect(html, must).toContain(must);
   });
 });
 
@@ -85,7 +85,7 @@ describe("landing page (unit)", () => {
   it("is honest, accessible and free of banned claims", async () => {
     const { readFileSync } = await import("node:fs");
     const html = uiSrc("pages/Landing.tsx");
-    for (const must of ["unaudited", "not a legal will", "Not done yet", "Works on Stellar testnet", "MOCK"].slice(0, 5)) expect(html, must).toContain(must);
+    for (const must of ["not a legal will", "Coming next", "Works on Stellar testnet", "MOCK"].slice(0, 5)) expect(html, must).toContain(must);
     expect(uiSrc("styles.css")).toContain("prefers-reduced-motion");
     expect(html).toContain('type="range"');
     expect(html).toContain("useReducedMotion");

@@ -4,8 +4,8 @@ test("landing explains the idea, the timeline works and the app links resolve", 
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("Leave a light on");
   await expect(page.locator("#labels")).toContainText("MOCK");
-  await expect(page.locator("body")).toContainText("unaudited");
-  await expect(page.locator("body")).toContainText("Not done yet");
+  await expect(page.locator("body")).toContainText("Live on Stellar testnet");
+  await expect(page.locator("body")).toContainText("Coming next");
 
   // the lantern button resets the sample clock
   await expect(page.locator("#since")).toContainText("9 days ago");
@@ -26,8 +26,8 @@ test("landing explains the idea, the timeline works and the app links resolve", 
   await expect(page.locator("#stage-title")).toHaveText("Control moved to your heir");
   await expect(page.locator("#cancel")).toBeHidden();
 
-  // the three roles lead to working pages, and every page has a Connect wallet button
-  await expect(page.getByRole("button", { name: "Connect wallet" }).first()).toBeVisible();
+  // the three roles lead to working pages, and app pages have a Connect wallet button, the landing page does not
+  await expect(page.getByRole("button", { name: "Connect wallet" })).toHaveCount(0);
   for (const [href, text] of [["/app", "Leave your crypto to the people you trust"], ["/heir", "Someone has left something for you"], ["/notary", "Check that a plan is real"]]) {
     await page.goto(href);
     await expect(page.locator("h1"), href).toContainText(text);

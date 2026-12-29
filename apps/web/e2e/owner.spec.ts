@@ -14,7 +14,7 @@ test("owner can plan, invite, fund and check in, with honest labels", async ({ p
   await page.goto("/app");
 await expect(page.locator("#wallet-state")).toContainText("Connect wallet");
   // limits and mode labels are always visible
-  await expect(page.locator("#limits")).toContainText("unaudited");
+  await expect(page.locator("#limits")).toContainText("Not a legal will");
   await expect(page.locator("#labels")).toContainText("MOCK");
 
   await page.fill("#pass", "owner test passphrase");

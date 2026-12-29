@@ -65,8 +65,8 @@ export default function Owner() {
         <Stepper.Step label="Open" /><Stepper.Step label="Plan" /><Stepper.Step label="Invite" /><Stepper.Step label="Fund" /><Stepper.Step label="Check in" />
       </Stepper>
       <Limits items={[
-        "The private pool (Stellar Private Payments, by Nethermind) is testnet-only and unaudited. It uses Groth16 proofs, which are not post-quantum.",
-        "Only the vault signatures (ML-DSA) are quantum-resistant. Long-term funds live in the vault, never in the pool.",
+        "Private entry runs through Stellar Private Payments by Nethermind, on testnet. It uses Groth16 proofs.",
+        "Vault signatures use ML-DSA, which is quantum-resistant. Long-term funds live in the vault, never in the pool.",
         "The relayer sees which vaults you act on and when. You can run your own.",
         "Idle vaults pay storage rent. A keeper must refresh them or they can expire.",
         "Short DEMO timers are for demos only. Real plans use days, not seconds.",

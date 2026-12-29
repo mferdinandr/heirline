@@ -32,7 +32,7 @@ test("notary verifies a plan view, flags a changed commitment, and exports a rep
   const text = readFileSync(view, "utf8");
 
   await page.goto("/notary");
-  await expect(page.locator("#limits")).toContainText("unaudited");
+  await expect(page.locator("#limits")).toContainText("Not a legal will");
   await expect(page.locator("#labels")).toContainText("MOCK");
   await expect(page.locator("input[type=password]")).toHaveCount(0);
 

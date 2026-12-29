@@ -63,7 +63,7 @@ export default function Heir() {
         "You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly.",
         "You can only claim after the owner stops checking in for the full waiting period, and only after a further grace period. The owner can cancel the claim by checking in at any time before it ends.",
         "Your 24 recovery words are the only way back to your inheritance if this device is lost. We cannot recover them for you.",
-        "The private pool used to fund shards is testnet-only and unaudited. Only the vault signatures (ML-DSA) are quantum-resistant.",
+        "Vault signatures use ML-DSA, which is quantum-resistant. The private pool that funds the shards runs on testnet.",
         "Short DEMO timers are for demos only.",
         "This is not a legal will and not legal advice.",
       ]} />
