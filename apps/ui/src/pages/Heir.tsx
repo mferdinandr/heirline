@@ -109,7 +109,7 @@ export default function Heir() {
         </Card>
       )}
 
-      {ready && hasKey && st!.backupVerified && (
+      {ready && hasKey && (
         <Card id="shards" accent icon={<IconGift />} title="4. Your inheritance" hint="Only shards made for you are listed. If the owner gave you a package file, paste it below, or let the app search the chain with your key.">
           <Group><Button id="find-btn" onClick={() => job("find", "/api/heir/find", {})}>Find my shards on chain</Button></Group>
           <Textarea id="pkg-text" label="Or paste the package file" rows={3} value={pkg} onChange={(e) => setPkg(e.currentTarget.value)} />
