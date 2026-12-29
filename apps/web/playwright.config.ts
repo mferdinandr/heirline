@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const server = (port: number) => ({
-  command: `HEIRLINE_PRIVY_APP_ID= HEIRLINE_WEB_MODE=mock PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
+  command: `HEIRLINE_SHORT_TIMERS=1 HEIRLINE_PRIVY_APP_ID= HEIRLINE_WEB_MODE=mock PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
   url: `http://127.0.0.1:${port}/`,
   reuseExistingServer: false,
   timeout: 60_000,
@@ -10,7 +10,7 @@ const server = (port: number) => ({
 // Real testnet UI run (slow, spends testnet XLM, needs funded stellar aliases). Only when asked for: RUN_TESTNET=1 (see mk/web-testnet.mk).
 const testnet = process.env.RUN_TESTNET === "1";
 const realServer = (port: number) => ({
-  command: `HEIRLINE_HOME=$(mktemp -d) PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
+  command: `HEIRLINE_SHORT_TIMERS=1 HEIRLINE_HOME=$(mktemp -d) PORT=${port} ./node_modules/.bin/tsx src/main.ts`,
   url: `http://127.0.0.1:${port}/`,
   reuseExistingServer: false,
   timeout: 90_000,

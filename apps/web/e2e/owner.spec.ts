@@ -25,8 +25,6 @@ await expect(page.locator("#wallet-state")).toContainText("Connect wallet");
   await page.fill("#total", "3");
   await page.fill("#heirs", "alice:100");
   await page.fill("#denoms", "1");
-  await page.check("#demo");
-  await expect(page.locator("#labels")).toContainText("DEMO");
   await expect(page.locator("#save-btn")).toBeDisabled();
   await page.click("#preview-btn");
   await expect(page.locator("#preview-out")).toContainText("3 shard(s)");

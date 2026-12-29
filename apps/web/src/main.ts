@@ -15,7 +15,7 @@ const home = process.env.HEIRLINE_HOME ?? join(homedir(), ".heirline");
 
 if (mock) {
   const b = await createMockBackend(process.env.HEIRLINE_HOME);
-  const { server } = createWebServer({ mode: "mock", makeCtx: b.makeCtx, baseCtx: b.baseCtx, relayerUrl: b.relayerUrl, extraStatus: () => ({ mockStats: b.stats() }), advanceClock: b.advance, feeds: b.feeds, privyAppId: process.env.HEIRLINE_PRIVY_APP_ID });
+  const { server } = createWebServer({ mode: "mock", makeCtx: b.makeCtx, baseCtx: b.baseCtx, relayerUrl: b.relayerUrl, extraStatus: () => ({ mockStats: b.stats() }), advanceClock: b.advance, feeds: b.feeds, privyAppId: process.env.HEIRLINE_PRIVY_APP_ID, shortTimers: process.env.HEIRLINE_SHORT_TIMERS === "1" });
   server.listen(port, "127.0.0.1", () => console.log(`Heirline owner page (MOCK backend, nothing is real): http://127.0.0.1:${port}  heir page: http://127.0.0.1:${port}/heir  notary page: http://127.0.0.1:${port}/notary  relayer ${b.relayerUrl}  home ${b.home}`));
 } else {
   const real = await createRealBackend(process.env);
@@ -26,6 +26,7 @@ if (mock) {
     relayerUrl: real.relayerUrl,
     feeds: real.feeds,
     privyAppId: process.env.HEIRLINE_PRIVY_APP_ID,
+    shortTimers: process.env.HEIRLINE_SHORT_TIMERS === "1",
     makeCtx: (parsed, env, cap) => buildCtx(parsed, { ...base, ...env }, { capture: true, onLine: cap.onLine }),
     baseCtx: (env) => buildCtx(parse(), { ...base, ...env }, { capture: true }),
   });

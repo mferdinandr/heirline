@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Button, Checkbox, Group, PasswordInput, SimpleGrid, Stepper, Table, Text, TextInput } from "@mantine/core";
-import { IconChecklist, IconCoins, IconEye, IconHeartHandshake, IconKey, IconLock, IconMailForward, IconPencil, IconSend } from "@tabler/icons-react";
+import { Alert, Badge, Button, Checkbox, Group, PasswordInput, SimpleGrid, Stepper, Table, Text, TextInput } from "@mantine/core";
+import { IconChecklist, IconCoins, IconArrowRight, IconEye, IconHeartHandshake, IconKey, IconLock, IconMailForward, IconPencil, IconSend } from "@tabler/icons-react";
 import { api, errText, runJob } from "../api";
 import { AppPage } from "../Shell";
 import { PasskeyBox } from "../Passkey";
@@ -17,7 +17,6 @@ export default function Owner() {
   const [total, setTotal] = useState("100");
   const [heirs, setHeirs] = useState("alice:60,bob:40");
   const [denoms, setDenoms] = useState("");
-  const [demo, setDemo] = useState(false);
   const [previewed, setPreviewed] = useState(false);
   const [confirmPlan, setConfirmPlan] = useState(false);
   const [confirmCollect, setConfirmCollect] = useState(false);
@@ -40,13 +39,13 @@ export default function Owner() {
     finally { await refresh(); }
   };
 
-  const labels = st ? [...st.labels, ...(demo && !st.labels.some((l) => l.includes("DEMO")) ? ["DEMO timers (short on purpose)"] : [])] : err ? [`cannot reach the local program: ${err}`] : null;
+  const labels = st ? st.labels : err ? [`cannot reach the local program: ${err}`] : null;
   const ready = !!st?.unlocked && !!st.hasKey;
   const plan = st?.plan;
   const live = !!st?.unlocked && !!plan;
   const stepNo = !ready ? 0 : !plan ? 1 : plan.heirs.every((h) => h.shards.every((s) => s.fundedTx)) ? 4 : plan.heirs.some((h) => h.shards.some((s) => s.address)) ? 3 : 2;
 
-  const planArgs = () => ["plan", "create", "--total", total, "--heirs", heirs, ...(denoms ? ["--denominations", denoms] : []), ...(demo ? ["--demo"] : [])];
+  const planArgs = () => ["plan", "create", "--total", total, "--heirs", heirs, ...(denoms ? ["--denominations", denoms] : [])];
   const dirty = () => { setPreviewed(false); };
 
   let due = Infinity;
@@ -64,16 +63,18 @@ export default function Owner() {
       <Stepper active={stepNo} size="sm" allowNextStepsSelect={false} styles={{ steps: { flexWrap: "wrap", rowGap: 8 } }}>
         <Stepper.Step label="Open" /><Stepper.Step label="Plan" /><Stepper.Step label="Invite" /><Stepper.Step label="Fund" /><Stepper.Step label="Check in" />
       </Stepper>
+      <Alert id="next-step" color="tide" variant="filled" radius="xl" icon={<IconArrowRight />}>
+        <Text fw={600}>{["Next: unlock with a passphrase. It protects the key file on this computer.", "Next: say how much to leave and who gets what. Preview it, then save.", "Next: create an invite link for each heir and send it to them. When they have accepted, collect their answers.", "Next: fund the vaults.", "All set. Press “I am still here” every so often."][stepNo]}</Text>
+      </Alert>
       <Limits items={[
         "Private entry runs through Stellar Private Payments by Nethermind, on testnet. It uses Groth16 proofs.",
         "Vault signatures use ML-DSA, which is quantum-resistant. Long-term funds live in the vault, never in the pool.",
         "The relayer sees which vaults you act on and when. You can run your own.",
         "Idle vaults pay storage rent. A keeper must refresh them or they can expire.",
-        "Short DEMO timers are for demos only. Real plans use days, not seconds.",
         "This is not a legal will and not legal advice.",
       ]} />
 
-      <Card id="unlock" icon={<IconLock />} title="Open your account" hint="This page talks to a small program on your own computer. Your key file stays on your disk, encrypted, and the passphrase is only kept in memory.">
+      <Card id="unlock" icon={<IconLock />} title="1. Open your account" hint="This page talks to a small program on your own computer. Your key file stays on your disk, encrypted, and the passphrase is only kept in memory.">
         <PasswordInput id="pass" label="Your passphrase (at least 8 characters)" autoComplete="off" value={pass} onChange={(e) => setPass(e.currentTarget.value)} />
         <Group>
           {st?.hasKey && <Button id="unlock-btn" leftSection={<IconKey size={18} />} onClick={async () => { try { await api("POST", "/api/unlock", { passphrase: pass }); setUnlockMsg("Unlocked."); await refresh(); } catch (e) { setUnlockMsg(errText(e)); } }}>Unlock</Button>}
@@ -84,13 +85,12 @@ export default function Owner() {
       </Card>
 
       {ready && (
-        <Card id="wizard" icon={<IconChecklist />} title="Who gets what" hint="Nothing is sent until you save. Preview first.">
+        <Card id="wizard" icon={<IconChecklist />} title="2. Who gets what" hint="Nothing is sent until you save. Preview first.">
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput id="total" label="Total to leave (XLM)" value={total} onChange={(e) => { setTotal(e.currentTarget.value); dirty(); }} />
             <TextInput id="denoms" label="Size of each vault in XLM (optional)" placeholder="10" value={denoms} onChange={(e) => { setDenoms(e.currentTarget.value); dirty(); }} />
           </SimpleGrid>
           <TextInput id="heirs" label="Heirs and shares (name:percent, separated by commas)" value={heirs} onChange={(e) => { setHeirs(e.currentTarget.value); dirty(); }} />
-          <Checkbox id="demo" label="Use short DEMO timers (60 s check-in, 40 s grace)" checked={demo} onChange={(e) => { setDemo(e.currentTarget.checked); dirty(); }} />
           <Group><Button id="preview-btn" variant="light" leftSection={<IconEye size={18} />} onClick={async () => { const j = await run("preview", planArgs()); if (j) { setPreviewed(true); } }}>Preview cost and privacy score</Button></Group>
           <Out id="preview-out">{out.preview}</Out>
           <Checkbox id="confirm-plan" label="I reviewed the estimate" checked={confirmPlan} onChange={(e) => setConfirmPlan(e.currentTarget.checked)} />
@@ -98,9 +98,9 @@ export default function Owner() {
         </Card>
       )}
 
-      {live && plan && (
+      {live && plan && stepNo >= 2 && (
         <>
-          <Card id="invites" icon={<IconMailForward />} title="Invite your heirs" hint="Each heir gets a link, creates keys on their own device, and sends back only commitments.">
+          <Card id="invites" icon={<IconMailForward />} title="3. Invite your heirs" hint="Each heir gets a link, creates keys on their own device, and sends back only commitments.">
             <Group id="invite-list">
               {plan.heirs.map((h) => {
                 const open = h.shards.filter((s) => !s.commitmentHex).length;
@@ -113,7 +113,7 @@ export default function Owner() {
             <Out id="collect-out">{out.collect}</Out>
           </Card>
 
-          <Card id="fund" icon={<IconCoins />} title="Fund the vaults" hint="Money goes in through the private pool, so the public sees no link between you and your heirs.">
+          {stepNo >= 3 && <Card id="fund" icon={<IconCoins />} title="4. Fund the vaults" hint="Money goes in through the private pool, so the public sees no link between you and your heirs.">
             <Checkbox id="confirm-fund" label="Fund the shards through the private pool" checked={confirmFund} onChange={(e) => setConfirmFund(e.currentTarget.checked)} />
             <Group>
               <Button id="fund-btn" disabled={!confirmFund} onClick={async () => {
@@ -128,19 +128,19 @@ export default function Owner() {
               <Table verticalSpacing="xs"><Table.Thead><Table.Tr><Table.Th>Heir</Table.Th><Table.Th>Shard</Table.Th><Table.Th>Status</Table.Th></Table.Tr></Table.Thead>
                 <Table.Tbody id="fund-rows">{fundRows.map(([a, b, c], i) => <Table.Tr key={i}><Table.Td>{a}</Table.Td><Table.Td style={mono}>{b}</Table.Td><Table.Td><Badge variant="light" color={c === "funded" ? "teal" : c === "pending" ? "lantern" : "gray"}>{c}</Badge></Table.Td></Table.Tr>)}</Table.Tbody></Table>
             </Table.ScrollContainer>
-          </Card>
+          </Card>}
 
-          <Card id="dash" accent icon={<IconHeartHandshake />} title="Say “I am still here”" hint="One tap restarts the waiting period on every vault.">
-            <Text id="due" fw={600} c="ink.7">{Number.isFinite(due) ? `Next check-in due: ${fmtWhen(due)}${plan.demo ? " (DEMO timers)" : ""}` : "No shard is live yet."}</Text>
+          {stepNo >= 4 && <Card id="dash" accent icon={<IconHeartHandshake />} title="5. Say “I am still here”" hint="One tap restarts the waiting period on every vault.">
+            <Text id="due" fw={600} c="ink.7">{Number.isFinite(due) ? `Next check-in due: ${fmtWhen(due)}` : "No shard is live yet."}</Text>
             <Group><Button id="checkin-btn" color="lantern" c="ink.9" size="lg" radius="xl" leftSection={<IconHeartHandshake size={20} />} onClick={() => run("checkin", ["check-in"])}>I am still here (check in)</Button></Group>
             <Out id="checkin-out">{out.checkin}</Out>
             <Table.ScrollContainer minWidth={420}>
               <Table verticalSpacing="xs"><Table.Thead><Table.Tr><Table.Th>Shard</Table.Th><Table.Th>Last check-in</Table.Th><Table.Th>Due</Table.Th></Table.Tr></Table.Thead>
                 <Table.Tbody id="dash-rows">{dashRows.map(([a, b, c], i) => <Table.Tr key={i}><Table.Td style={mono}>{a}</Table.Td><Table.Td>{fmtWhen(b)}</Table.Td><Table.Td>{fmtWhen(c)}</Table.Td></Table.Tr>)}</Table.Tbody></Table>
             </Table.ScrollContainer>
-          </Card>
+          </Card>}
 
-          <Card id="edits" icon={<IconPencil />} title="Change the plan" hint="Changes ask the receiving heir for a new invite; no funds move.">
+          {stepNo >= 4 && <Card id="edits" icon={<IconPencil />} title="Change the plan" hint="Changes ask the receiving heir for a new invite; no funds move.">
             <SimpleGrid cols={{ base: 1, sm: 3 }}>
               <TextInput id="e-from" label="From heir" value={edit.from} onChange={(e) => setEdit({ ...edit, from: e.currentTarget.value })} />
               <TextInput id="e-to" label="To heir" value={edit.to} onChange={(e) => setEdit({ ...edit, to: e.currentTarget.value })} />
@@ -153,7 +153,7 @@ export default function Owner() {
             </SimpleGrid>
             <Group><Button id="e-add-btn" variant="light" onClick={() => run("edit", ["shards", "add", "--heir", edit.addHeir, "--count", edit.addCount])}>Add shards</Button></Group>
             <Out id="edit-out">{out.edit}</Out>
-          </Card>
+          </Card>}
         </>
       )}
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Button, Group, PasswordInput, Select, Stepper, Table, Text, TextInput, Textarea } from "@mantine/core";
-import { IconGift, IconKey, IconLock, IconNotes, IconSend, IconTicket } from "@tabler/icons-react";
+import { Alert, Badge, Button, Group, PasswordInput, Select, Stepper, Table, Text, TextInput, Textarea } from "@mantine/core";
+import { IconArrowRight, IconGift, IconKey, IconLock, IconNotes, IconSend, IconTicket } from "@tabler/icons-react";
 import { api, errText, runJob } from "../api";
 import { AppPage } from "../Shell";
 import { PasskeyBox } from "../Passkey";
@@ -59,16 +59,18 @@ export default function Heir() {
       <Stepper active={stepNo} size="sm" allowNextStepsSelect={false} styles={{ steps: { flexWrap: "wrap", rowGap: 8 } }}>
         <Stepper.Step label="Open" /><Stepper.Step label="Invite" /><Stepper.Step label="Back up" /><Stepper.Step label="Claim" /><Stepper.Step label="Use" />
       </Stepper>
+      <Alert id="next-step" color="tide" variant="filled" radius="xl" icon={<IconArrowRight />}>
+        <Text fw={600}>{["Next: unlock with a passphrase. It protects the key file on this computer.", "Next: paste the invite link the owner sent you.", "Next: write down your 24 recovery words on paper, then confirm them.", "Next: find your shards. You can open a claim once the owner has been quiet for the full waiting period.", "Control is yours. You can spend from the shard or name your own heir."][stepNo]}</Text>
+      </Alert>
       <Limits items={[
         "You do not need a wallet or any XLM to claim. Fees are paid by a relayer, or by you directly.",
         "You can only claim after the owner stops checking in for the full waiting period, and only after a further grace period. The owner can cancel the claim by checking in at any time before it ends.",
         "Your 24 recovery words are the only way back to your inheritance if this device is lost. We cannot recover them for you.",
         "Vault signatures use ML-DSA, which is quantum-resistant. The private pool that funds the shards runs on testnet.",
-        "Short DEMO timers are for demos only.",
         "This is not a legal will and not legal advice.",
       ]} />
 
-      <Card id="unlock" icon={<IconLock />} title="Open your account" hint="This page talks to a small program on your own computer. Your key file stays on disk, encrypted; the passphrase is kept in memory only.">
+      <Card id="unlock" icon={<IconLock />} title="1. Open your account" hint="This page talks to a small program on your own computer. Your key file stays on disk, encrypted; the passphrase is kept in memory only.">
         <PasswordInput id="pass" label="Your passphrase (at least 8 characters)" autoComplete="off" value={pass} onChange={(e) => setPass(e.currentTarget.value)} />
         <Group>
           <Button id="unlock-btn" leftSection={<IconKey size={18} />} onClick={async () => { try { await api("POST", "/api/unlock", { passphrase: pass }); setMsg("Unlocked."); await refresh(); } catch (e) { setMsg(errText(e)); } }}>Unlock</Button>
@@ -78,7 +80,7 @@ export default function Heir() {
       </Card>
 
       {ready && (
-        <div hidden={hasKey}><Card id="accept" icon={<IconTicket />} title="Accept your invitation" hint="Paste the invite link you received. This creates your keys on this device and sends the owner only commitments, never keys.">
+        <div hidden={hasKey}><Card id="accept" icon={<IconTicket />} title="2. Accept your invitation" hint="Paste the invite link you received. This creates your keys on this device and sends the owner only commitments, never keys.">
           <TextInput id="link" label="Invite link" value={link} onChange={(e) => setLink(e.currentTarget.value)} />
           <Group><Button id="accept-btn" onClick={() => job("accept", "/api/heir/accept", { link: link.trim() })}>Accept invite</Button></Group>
           <Out id="accept-out">{out.accept}</Out>
@@ -86,7 +88,7 @@ export default function Heir() {
       )}
 
       {ready && hasKey && (
-        <Card id="backup" icon={<IconNotes />} title="Write down your recovery words" hint="Anyone with these words controls your inheritance. Write them on paper, offline.">
+        <Card id="backup" icon={<IconNotes />} title="3. Write down your recovery words" hint="Anyone with these words controls your inheritance. Write them on paper, offline.">
           <Group gap={8}><Badge variant="light" color={st!.backupVerified ? "teal" : "lantern"}>{st!.backupVerified ? "done" : "to do"}</Badge><Text id="backup-state">{st!.backupVerified ? "Backup confirmed." : "Backup not confirmed yet."}</Text></Group>
           <Group><Button id="show-words-btn" variant="light" color="red" onClick={async () => { try { setWords((await api("POST", "/api/heir/backup", {})).words); } catch (e) { setWords(errText(e)); } }}>Show my 24 recovery words</Button></Group>
           <Out id="words-out">{words}</Out>
@@ -107,8 +109,8 @@ export default function Heir() {
         </Card>
       )}
 
-      {ready && hasKey && (
-        <Card id="shards" accent icon={<IconGift />} title="Your inheritance" hint="Only shards made for you are listed. If the owner gave you a package file, paste it below, or let the app search the chain with your key.">
+      {ready && hasKey && st!.backupVerified && (
+        <Card id="shards" accent icon={<IconGift />} title="4. Your inheritance" hint="Only shards made for you are listed. If the owner gave you a package file, paste it below, or let the app search the chain with your key.">
           <Group><Button id="find-btn" onClick={() => job("find", "/api/heir/find", {})}>Find my shards on chain</Button></Group>
           <Textarea id="pkg-text" label="Or paste the package file" rows={3} value={pkg} onChange={(e) => setPkg(e.currentTarget.value)} />
           <Group><Button id="pkg-btn" variant="light" onClick={async () => { try { await api("POST", "/api/heir/package", { text: pkg }); say("find")("Package saved."); await refresh(); } catch (e) { say("find")(errText(e)); } }}>Use pasted package</Button></Group>
@@ -139,7 +141,7 @@ export default function Heir() {
       )}
 
       {ready && hasKey && mine.length > 0 && (
-        <Card id="use" icon={<IconSend />} title="What you now control" hint="Once control has moved to your key you can spend from a shard, or keep it and name your own heir.">
+        <Card id="use" icon={<IconSend />} title="5. What you now control" hint="Once control has moved to your key you can spend from a shard, or keep it and name your own heir.">
           <Select id="use-shard" label="Shard" data={mine} value={shard} onChange={(v) => setUse({ ...use, shard: v ?? "" })} allowDeselect={false} />
           <TextInput id="to" label="Send to address" value={use.to} onChange={(e) => setUse({ ...use, to: e.currentTarget.value })} />
           <TextInput id="amount" label="Amount (XLM)" value={use.amount} onChange={(e) => setUse({ ...use, amount: e.currentTarget.value })} />

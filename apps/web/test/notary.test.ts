@@ -17,7 +17,7 @@ describe("notary page (unit)", () => {
     expect(html + js).not.toMatch(/seed|private key|passphrase|recovery words|(^|[^a-z])sign\(/i);
     expect(html.match(/<(input|textarea|textinput|passwordinput)\b/gi)?.length).toBe(1); // only the pasted plan view
     expect(lintCopy(html + js)).toEqual([]);
-    for (const must of ["DEMO", "not a legal will", 'id="labels"']) expect(html, must).toContain(must);
+    for (const must of ["not a legal will", 'id="labels"']) expect(html, must).toContain(must);
   });
 });
 

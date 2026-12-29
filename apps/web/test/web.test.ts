@@ -14,7 +14,7 @@ describe("copy lint (unit)", () => {
   });
   it("the page shows the limitations and mode labels", () => {
     const html = uiSrc("pages/Owner.tsx", "Shell.tsx");
-    for (const must of ["testnet", "quantum-resistant", "DEMO", "not a legal will", "id=\"labels\""]) expect(html, must).toContain(must);
+    for (const must of ["testnet", "quantum-resistant", "not a legal will", "id=\"labels\""]) expect(html, must).toContain(must);
   });
 });
 

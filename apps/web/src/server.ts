@@ -33,6 +33,8 @@ export interface WebOptions {
   privyAppId?: string;
   /** Price sources for the notary report. Empty means valuation is reported as unavailable. */
   feeds?: () => PriceFeed[];
+  /** Test switch only (HEIRLINE_SHORT_TIMERS=1): plans made from the page use short timers so a full claim can be tested in minutes. Not shown in the UI. */
+  shortTimers?: boolean;
 }
 
 interface Job {
@@ -223,7 +225,8 @@ export function createWebServer(o: WebOptions): { server: Server; token: string 
         const key = parsed.positionals.slice(0, 2).join(" ");
         if (!OWNER_ALLOWED.has(key) && !OWNER_ALLOWED.has(parsed.positionals[0])) return send(403, { error: `command not available in the browser: ${key || parsed.positionals[0]}` });
         if (busy) return send(409, { error: "another command is still running" });
-        return send(202, { jobId: startJob(argv as string[]) });
+        const run_ = o.shortTimers && key === "plan create" && !(argv as string[]).includes("--demo") ? [...(argv as string[]), "--demo"] : (argv as string[]);
+        return send(202, { jobId: startJob(run_) });
       }
 
       // ---- heir page

@@ -41,7 +41,7 @@ export default function Notary() {
         "A match means each shard on the chain holds the commitment the plan lists. It does not prove who the heirs are.",
         "Value is the median of the price sources listed in the report. A price is for information only and never moves funds.",
         "The private pool behind the funding step runs on testnet.",
-        "Short DEMO timers are for demos only. This is not a legal will and not legal advice.",
+        "This is not a legal will and not legal advice.",
       ]} />
       <Card icon={<IconCertificate />} title="Paste the plan view" hint="Paste the file the owner exported (it lists shard addresses and commitments, nothing else).">
         <Textarea id="pkg" rows={6} autosize minRows={6} value={text} onChange={(e) => setText(e.currentTarget.value)} aria-label="Plan view" />
