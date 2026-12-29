@@ -1,27 +1,123 @@
+<p align="center"><img src="assets/logo.png" alt="Heirline logo" width="120"></p>
+
 # Heirline
 
-Private, quantum-resistant crypto inheritance on Stellar. Built for **Stellar Hacks: Full Orbit** (DoraHacks). Unaudited, testnet-first.
+### Your crypto shouldn't die with your keys.
+
+**Private, quantum-resistant inheritance on Stellar.** Check in now and then. If you ever stop, the people you chose take over, with no wallet, no XLM, and nobody learning who they are.
+
+Built for **Stellar Hacks: Full Orbit** (DoraHacks). Runs on Stellar testnet. Unaudited.
 
 ```
 Owner wallet -> Private pool (Stellar Private Payments) -> ML-DSA shard vaults -> Heirs
 ```
 
+## Why Heirline
+
+- **Heirs need nothing.** No wallet, no XLM. A relayer pays the fees and a 24-word paper backup is all they keep.
+- **Nobody sees who inherits what.** Heir names and shares are never written on-chain. Money enters through a private pool, so the owner wallet is not directly linked to the inheritance.
+- **Post-quantum control.** Each vault answers to an ML-DSA-65 key, checked on-chain with Stellar's CAP-87.
+- **You stay in charge.** Any check-in cancels an open claim until the grace period ends. No admin key, no upgrade path, no custodian: the contracts hold the rules.
+- **Verifiable.** A read-only notary page checks a plan against the chain, with a live Reflector price oracle. Every claim in this README ties to real testnet transactions in [docs/evidence.md](docs/evidence.md).
+
 ## What it does
 
-When a crypto owner dies, the assets are often lost with the keys. Heirline hands them to the family without publishing who the heirs are or what share each gets.
-
-1. The owner funds several small vaults (**shards**) through a private entry, Stellar Private Payments by Nethermind.
-2. Each shard is a small Soroban contract for one heir. Control of a shard belongs to an ML-DSA-65 key, verified on-chain with CAP-87.
+1. The owner funds several small vaults (**shards**) through Stellar Private Payments by Nethermind.
+2. Each shard is a Soroban contract for one heir, controlled by an ML-DSA-65 key.
 3. The owner checks in regularly.
-4. If check-ins stop, an heir opens a claim. After a grace period, control of the shard moves to the heir's ML-DSA key. A valid owner action always cancels an open claim.
+4. If check-ins stop, an heir opens a claim. After the grace period, control of the shard moves to the heir's key.
 
-Funds are held in an ML-DSA-controlled vault. Heir names and shares are never written on-chain. The design breaks the direct link between the owner wallet and the inheritance; it makes no promise of full privacy.
-We did not find this combination (private entry, per-heir post-quantum shard vaults, no-account heirs) on Stellar before this hackathon.
+The design breaks the direct link between the owner wallet and the inheritance; it makes no promise of full privacy. We did not find this combination (private entry, per-heir post-quantum shard vaults, no-account heirs) on Stellar before this hackathon.
 
 ## Who it is for
 
 Owners who hold their own keys and want a plan their family can actually use, heirs who have no wallet and no XLM, and notaries or advisers who need to check that a plan matches the chain without touching keys.
 Heirline is a complement to an estate plan. It is not a legal will and not legal advice.
+
+## How to run
+
+Clone, set up once, run. About 10 minutes the first time, mostly the pool deposit.
+
+### 1. Install the tools
+
+| Tool | Version | Install |
+|---|---|---|
+| Node | 22.12 or newer | https://nodejs.org |
+| pnpm | any recent | https://pnpm.io/installation |
+| Stellar CLI | 30.0.1 | https://developers.stellar.org/docs/tools/cli/install-cli |
+| SPP CLI (`spp`) | 0.5 or newer | `curl -fsSL https://nethermindeth.github.io/stellar-private-payments/install.sh \| sh` |
+
+### 2. Clone and install
+
+```bash
+git clone https://github.com/mferdinandr/heirline.git
+cd heirline
+pnpm install
+cp .env.example .env  # optional: every value has a default
+```
+
+### 3. One-time setup on testnet
+
+```bash
+./run.sh setup        # creates and funds two testnet accounts (heirline-dev, heirline-relayer) with friendbot
+spp onboard           # read and accept the SPP disclaimer yourself, once
+./run.sh fund-pool    # puts 10 XLM into the private pool for the owner (a few minutes: it builds a ZK proof)
+```
+
+### 4. Run
+
+```bash
+./run.sh start        # builds the app, then open http://localhost:8788
+./run.sh status
+./run.sh stop
+```
+
+Open the app through `localhost`, not `127.0.0.1`.
+
+### 5. Try it (about 5 minutes)
+
+1. Open http://localhost:8788/app. Choose a passphrase and click **Create a new owner key**.
+2. Set the total and heirs (for example `100` and `alice:60,bob:40`), click **Preview**, tick the confirmation, click **Save plan**.
+3. Click **Create invite link for alice** and copy the link.
+4. In a second tab open http://localhost:8788/heir, choose a passphrase, paste the link, click **Accept invite**, write down the 24 words and confirm them.
+5. Back on the owner page click **Collect responses and create shards**, then **Fund shards**. This is the slow step (zero-knowledge proofs).
+6. Click **I am still here**. Open http://localhost:8788/notary and paste the plan view to check it against the chain.
+
+The page always tells you the next step at the top. Real timers are 30 days of silence before an heir can claim. To watch a whole claim finish in minutes, start with short test timers (60 s check-in, 40 s grace, labelled DEMO):
+
+```bash
+HEIRLINE_SHORT_TIMERS=1 ./run.sh start
+```
+
+### Settings (`.env`, all optional)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `8788` | Web app port |
+| `HEIRLINE_SPP_ACCOUNT` | `heirline-dev` | `stellar keys` alias that owns the pool balance |
+| `HEIRLINE_SPP_SIGN_AS` | `heirline-relayer` | Alias that pays fees, also used by the built-in relayer |
+| `HEIRLINE_RELAYER_SECRET` | empty | A funded testnet secret instead of the alias. Never commit it |
+| `HEIRLINE_SHORT_TIMERS` | `0` | `1` makes new plans use the short DEMO timers |
+
+### Tests
+
+```bash
+make verify       # every capability's tests, no funds needed
+make web-testnet  # the owner, heir and notary pages on real testnet (about 8 minutes)
+make demo         # nine scenarios on testnet with the real pool (about 10 minutes, see apps/demo/README.md)
+apps/cli/bin/heirline help
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `libsimdjson` error from node | `brew reinstall simdjson node` |
+| "missing or wrong token" | The app was restarted. Reload the page |
+| Fund step fails on balance | Run `./run.sh fund-pool` again, or a larger amount |
+| Anything else | Read `.run/web.log` |
+
+Toolchain is pinned: Protocol 30, Stellar CLI 30.0.1, `soroban-sdk` 30.0.0, JS SDK 17.4.0.
 
 ## Status (honest)
 
@@ -52,32 +148,6 @@ Short DEMO timers (60 s check-in, 40 s grace) exist only for demos and are label
 - Idle shards pay storage rent (about 11 XLM per 150 days on testnet per shard in our measurements), so cost grows with the number of shards and a keeper must refresh them.
 - Shards created together with identical settings are easy to link on-chain; the CLI offers spacing and jitter, not a guarantee.
 
-## How to run
-
-```bash
-pnpm install      # Node >= 22.12, pnpm
-./run.sh start    # builds the app and opens it on Stellar testnet: http://localhost:8788
-```
-
-Run the web app:
-
-```bash
-./run.sh start        # Stellar testnet, http://localhost:8788
-./run.sh status
-./run.sh stop
-```
-
-More:
-
-```bash
-make verify       # every capability's tests (unit, contracts, UI with Playwright)
-make web-testnet  # the owner, heir and notary pages on real testnet (about 8 minutes, funded aliases)
-make demo         # the nine scenarios on Stellar testnet with the real pool (about 10 minutes, needs stellar + spp CLIs and funded aliases, see apps/demo/README.md)
-pnpm --filter @heirline/web start   # landing page at /, then /app (owner), /heir, /notary, on Stellar testnet
-apps/cli/bin/heirline help
-```
-
-Toolchain is pinned: Protocol 30, Stellar CLI 30.0.1, `soroban-sdk` 30.0.0, JS SDK 17.4.0.
 
 ## Evidence
 

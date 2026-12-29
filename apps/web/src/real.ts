@@ -20,8 +20,8 @@ const alias = (name: string) => execFileSync("stellar", ["keys", "show", name], 
  */
 export async function createRealBackend(env: NodeJS.ProcessEnv) {
   const net = NETWORKS.testnet;
-  const relayerAlias = env.HEIRLINE_RELAYER_ALIAS ?? "heirline-relayer";
-  const secret = env.HEIRLINE_RELAYER_SECRET ?? alias(relayerAlias);
+  const relayerAlias = env.HEIRLINE_RELAYER_ALIAS || env.HEIRLINE_SPP_SIGN_AS || "heirline-relayer";
+  const secret = env.HEIRLINE_RELAYER_SECRET || alias(relayerAlias);
   const chain = new Chain(net.rpcUrl, net.passphrase, Keypair.fromSecret(secret));
   let relayerUrl = env.HEIRLINE_RELAYER;
   let close = () => {};
